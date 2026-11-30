@@ -118,7 +118,7 @@ def main():
         observer = repo / 'device/realme/bladerunner_48m/power/mp2650-observer.c'
         if (not kernel.get('charger_observer') or not manifest.is_file() or
                 'CONFIG_RMX2072_MP2650_OBSERVER=y' not in config or
-                manifest.read_text().split()[0] != sha(observer.read_bytes())):
+                manifest.read_text().split()[0] != sha(observer.read_bytes().replace(b'\r\n', b'\n'))):
             raise ValueError('Observer DT requires matching source-verified kernel')
         from check_m3_charger_observer import check_m3_charger_observer
         check_m3_charger_observer((source / 'effective.dtb').read_bytes(), dt.get('display_staged', False))
