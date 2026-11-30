@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "result": "HOST_DISPLAY_GATE_CONFIRMED__F20_RECOVERY_BLOCKED_BEFORE_FLASH__AWAIT_WALL_CHARGE",
+  "result": "F20_RESTORED_BOOT_AND_DISPLAY_PASS__USB_CHARGING_REPORTED__NET_CHARGE_NOT_QUALIFIED",
   "goal": "Restore reliable boot and charging; Wi-Fi work deferred",
   "user_report": {
     "battery_depleted": true,
@@ -31,42 +31,6 @@
     "automatic_edl": "Observed at the configured 180-second diagnostic return deadline",
     "battery_drain": "Not established; GSI charger policy is unqualified and last Nov28 60 percent reading is historical",
     "firehose_failure": "Sahara upload completed, then first configure WriteFile failed; after user replug the port enumerated 05c6:900e. Low supply versus other programmer/transport fault is unresolved"
-  },
-  "recovery": {
-    "original_inputs_verified": true,
-    "original_images_reused": true,
-    "original_partition_reread": false,
-    "original_image_copies": 0,
-    "sahara_uploaded": true,
-    "firehose_configure_acknowledged": false,
-    "storage_program_command_sent": false,
-    "storage_erase_command_sent": false,
-    "stock_restored": false,
-    "boot_dtbo_super_unchanged_by_this_attempt": true,
-    "manual_replug_count": 1,
-    "software_edl_return": {
-      "mode": "command",
-      "command_sent": true,
-      "status": "enumerated",
-      "acm_port": "COM7",
-      "identity": {
-        "kernel": "6.18.32-android17-5-maybe-dirty-4k",
-        "trial": "ufs-host-g3-gsi17-firststage-ufs-104",
-        "udc": "configured",
-        "uptime_seconds": 92.14,
-        "timer_seconds": 180
-      },
-      "edl_port": "COM8",
-      "edl_vid_pid": "05c6:9008",
-      "host_wait_seconds": 0.515,
-      "before_timer_deadline": true
-    },
-    "nonwriting_firehose_probe": {
-      "utc": "2026-11-30T11:40:36.158307+00:00",
-      "exit": 1,
-      "command": "configure plus nop only; no flash/erase/reset commands",
-      "success": false
-    }
   },
   "port_transitions": [
     {
@@ -155,8 +119,8 @@
       "adb_present": false
     }
   ],
-  "next": "Charge with original/reliable wall charger for at least 30 minutes; on reconnect check live port, perform one hardware reset to fresh EDL if needed, restore the existing F20 set only after functioning Firehose, then measure real battery/charging and boot completion. Do not resume Wi-Fi or repeat cold-start qualification.",
-  "pending": "Wall charging completion and reconnection require user action; no flasher is running",
+  "next": "Keep F20 for charging. Before resuming routine GSI use, address the host display gate and charge/low-battery startup gaps; retain accepted display/GPU/input and Wi-Fi evidence. Do not repeat cold-start qualification.",
+  "pending": "Continue wall charging in F20 and confirm level rises; GSI autonomous-start/charger work remains open. No further recovery or Wi-Fi trial is running.",
   "private_records": {
     "checks/power-recovery-2026-11-30/diagnostic-identity.json": "aacd0466fc50f3e806d57b3c8ecec29a845d4ca853c6bb379a76f9def3f5beae",
     "checks/power-recovery-2026-11-30/diagnostic-identity.txt": "e00fd9a9dc121382ea278576398dabbc25e91e76f4409d132f488d5f83bd9c91",
@@ -169,7 +133,30 @@
     "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/recovery-entry.log": "0435dfc9fde55552441c82e737ade24dd71373e9dccf92de7547aabbef9d5e0b",
     "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/restore-super.log": "9d0fec453e42ae8f10ee9c0736afc071e3ffcf2ae45a038b8d2a882fe2c9d4e0",
     "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/port_trace.txt": "b1f4e1f45b6abd1d60157e0e1c8d1e57b38fe98852826187f80a04ed4cf6f8cc",
-    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/timeline.jsonl": "da9128bd6be3e1203e00043b7c288a856cd5fb7554accfa46265d5b28045a585"
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/timeline.jsonl": "da9128bd6be3e1203e00043b7c288a856cd5fb7554accfa46265d5b28045a585",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/restored.json": "d0f4ce523315233f22802fbbaa0b4efc9b107dae8321e27ca9918affab6989f5",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/recovery-ready.json": "8ccc5a6580174627750d259bbbad4f05996843f297b8ab047ad0863f6ee42176",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/recovery-entry.log": "9285c475b7007981da615911ba788d1ad2b67f6f6de2e7467921c2956fee130a",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/restore-super.log": "388562f4a7d8951004886a9a10be76c1126e874815c26c4dec841860fb85e246",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/restore-boot.log": "97afc3a91eeee64b1165bd2bfa9b7a1fe2a7be235079454ad21669c9fc90b888",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/restore-dtbo.log": "8742df126a07aa613a51b4340899f5543a7b3ee84d14a12d253a0ce8b219e1b4",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/stock-reset.log": "796ebc93faa298d1133303c92430367bb4d91c9351c908d0c082d7b952128421",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-powercharge-20261130-restore/timeline.jsonl": "42c1234655f4821a32c5c03fe4d93b8c69a7e3a34e49ec03ea31cc66b42018fb",
+    "checks/power-recovery-2026-11-30/after-charge-context.json": "256ead3136d37ce7a9594e557f590456d3b6c7fe426b79a5700454419fb52053",
+    "checks/power-recovery-2026-11-30/edl-after-charge.json": "25ff39162647e91f6e2a8ace90219ab3a3cdc7da8e0b3e446afb8a2190bf048f",
+    "checks/power-recovery-2026-11-30/ports-after-charge.jsonl": "17b615e4c8532b8f8d4ba97b8336bfc20a648975b8945011b31810b33716ed28",
+    "checks/power-recovery-2026-11-30/physical-confirmation.json": "246f7e726b7eccf850e00a8808c77760e8f881b3ef746a52399a70fb349e5ce3",
+    "checks/power-recovery-2026-11-30/capture_f20_after_charge.py": "6bec951ff75129ae6603c4f62f69126e8453e76c03000d53489c5bcf0cf32561",
+    "checks/power-recovery-2026-11-30/f20-power/0-battery.txt": "4b33e59e0e3633f71fab60d388d206ac17a502a37f6941335dcb735edc7f57d9",
+    "checks/power-recovery-2026-11-30/f20-power/0-supplies.txt": "5008d45ee61b4b4d87856f6a347d66d98c9253472ab0d35e949a9bfdb90ab0f8",
+    "checks/power-recovery-2026-11-30/f20-power/1-battery.txt": "16537baa9722e6eae1a1a0da51391866097439ae8db3f21f7f1bb97777dea616",
+    "checks/power-recovery-2026-11-30/f20-power/1-supplies.txt": "cf468d20fa9bddf76c4070974eb9d4f3a7cb2706855d4ac2d79af7063c9b80d7",
+    "checks/power-recovery-2026-11-30/f20-power/2-battery.txt": "c4265a5fcd4db114e5ca8f5ee75c2fed38d97ea55cf1c58b2198bcd23abd7065",
+    "checks/power-recovery-2026-11-30/f20-power/2-supplies.txt": "4fdb88fa876608ec4e832bc477e5df2dcce21605c0b006bc3bc1c04b8eecc30a",
+    "checks/power-recovery-2026-11-30/f20-power/identity-after.txt": "dd0947d5628c62a4f3a7d7b4f160da45b05781203ce83e67d7478d6390bc2b73",
+    "checks/power-recovery-2026-11-30/f20-power/identity-before.txt": "dd0947d5628c62a4f3a7d7b4f160da45b05781203ce83e67d7478d6390bc2b73",
+    "checks/power-recovery-2026-11-30/f20-power/power-dmesg.txt": "9bea14a6d472b224e0726ca03e49ef2ff3d4480659bd8bb60f3ce3ebc5d798b4",
+    "checks/power-recovery-2026-11-30/f20-power/result.json": "6c0c7fd0864d40f40b0a063a0dfa1dfb578b25f738537c9d091820c22501a0e3"
   },
   "port_log_prefix": {
     "path": "checks/power-recovery-2026-11-30/ports.jsonl",
@@ -177,5 +164,172 @@
     "sha256": "d2a1728a5cca7c32961eaba753bd34dd9639fe42015062927940b4620e2ba8f4",
     "note": "Passive bounded monitor may append; hash covers exactly this prefix"
   },
-  "reference": "https://www.realme.com/in/support/kw/doc/2083404"
+  "reference": "https://www.realme.com/in/support/kw/doc/2083404",
+  "initial_recovery_attempt": {
+    "original_inputs_verified": true,
+    "original_images_reused": true,
+    "original_partition_reread": false,
+    "original_image_copies": 0,
+    "sahara_uploaded": true,
+    "firehose_configure_acknowledged": false,
+    "storage_program_command_sent": false,
+    "storage_erase_command_sent": false,
+    "stock_restored": false,
+    "boot_dtbo_super_unchanged_by_this_attempt": true,
+    "manual_replug_count": 1,
+    "software_edl_return": {
+      "mode": "command",
+      "command_sent": true,
+      "status": "enumerated",
+      "acm_port": "COM7",
+      "identity": {
+        "kernel": "6.18.32-android17-5-maybe-dirty-4k",
+        "trial": "ufs-host-g3-gsi17-firststage-ufs-104",
+        "udc": "configured",
+        "uptime_seconds": 92.14,
+        "timer_seconds": 180
+      },
+      "edl_port": "COM8",
+      "edl_vid_pid": "05c6:9008",
+      "host_wait_seconds": 0.515,
+      "before_timer_deadline": true
+    },
+    "nonwriting_firehose_probe": {
+      "utc": "2026-11-30T11:40:36.158307+00:00",
+      "exit": 1,
+      "command": "configure plus nop only; no flash/erase/reset commands",
+      "success": false
+    }
+  },
+  "after_wall_charge": {
+    "user_reported_minutes": 30,
+    "initial_port": "COM9 05c6:900e",
+    "one_hardware_reset": true,
+    "hardware_reset_result": "realme logo and diagnostic COM7; did not directly enter EDL",
+    "software_edl": {
+      "mode": "command",
+      "command_sent": true,
+      "status": "enumerated",
+      "acm_port": "COM7",
+      "identity": {
+        "kernel": "6.18.32-android17-5-maybe-dirty-4k",
+        "trial": "ufs-host-g3-gsi17-firststage-ufs-104",
+        "udc": "configured",
+        "uptime_seconds": 56.34,
+        "timer_seconds": 180
+      },
+      "edl_port": "COM8",
+      "edl_vid_pid": "05c6:9008",
+      "host_wait_seconds": 0.547,
+      "before_timer_deadline": true
+    },
+    "firehose_programming_ack": {
+      "restore-super": true,
+      "restore-boot": true,
+      "restore-dtbo": true,
+      "stock-reset": true
+    },
+    "restoration": {
+      "firmware": "RMX2072_11_F.20",
+      "sys_boot_completed": 1,
+      "boot_id": "154513cd-827c-4867-8abc-9bc77f3d9ddc",
+      "super_sha256": null,
+      "boot_sha256": null,
+      "dtbo_sha256": null,
+      "lp_slots": [
+        0,
+        1
+      ],
+      "stock_full_partition_readback": false,
+      "stock_write_acknowledged": true,
+      "expected_image_sha256": {
+        "boot": "9ae2f907fd029e88c841121f4fbeb6f3a1ae32322a6703d8d142bbba31bb93c3",
+        "dtbo": "61d9b3ac8426a886de63cf4cde0552e2cab3cd5c47f83ef4335a624b657949ef",
+        "super": "f7785aedd24616b251143cbcf6006612274b1cae9dac8dea1f634c5800c50532"
+      },
+      "verification_policy": "reuse-original-backup-write-ack-boot-and-lp-metadata"
+    },
+    "physical_confirmation": {
+      "utc": "2026-11-30T12:22:31.974528+00:00",
+      "source": "user",
+      "display": "normal original lockscreen or desktop",
+      "reboot_loop": false
+    },
+    "power_samples": [
+      {
+        "utc": "2026-11-30T12:20:26.372924+00:00",
+        "capacity_percent": 17,
+        "reported_voltage_mv": 3691,
+        "temperature_deci_c": 294,
+        "android_status": 2,
+        "android_health": 2,
+        "usb_powered": true,
+        "fast_charger": false,
+        "charge_counter_raw": 546000,
+        "battery_status": "Charging",
+        "battery_health": "Good",
+        "battery_current_now_raw": 341,
+        "usb_type": "USB_CDP",
+        "usb_online": "1",
+        "usb_voltage_now_raw": "4585248",
+        "usb_input_current_now_raw": "512",
+        "main_supply_health": "Overheat",
+        "battery_die_health": "Cool",
+        "connector_health": "Cool"
+      },
+      {
+        "utc": "2026-11-30T12:20:46.819808+00:00",
+        "capacity_percent": 17,
+        "reported_voltage_mv": 3778,
+        "temperature_deci_c": 332,
+        "android_status": 2,
+        "android_health": 2,
+        "usb_powered": true,
+        "fast_charger": false,
+        "charge_counter_raw": 544000,
+        "battery_status": "Charging",
+        "battery_health": "Good",
+        "battery_current_now_raw": -47,
+        "usb_type": "USB_CDP",
+        "usb_online": "1",
+        "usb_voltage_now_raw": "4578240",
+        "usb_input_current_now_raw": "500",
+        "main_supply_health": "Overheat",
+        "battery_die_health": "Cool",
+        "connector_health": "Cool"
+      },
+      {
+        "utc": "2026-11-30T12:21:07.229770+00:00",
+        "capacity_percent": 17,
+        "reported_voltage_mv": 3749,
+        "temperature_deci_c": 318,
+        "android_status": 2,
+        "android_health": 2,
+        "usb_powered": true,
+        "fast_charger": false,
+        "charge_counter_raw": 546000,
+        "battery_status": "Charging",
+        "battery_health": "Good",
+        "battery_current_now_raw": 229,
+        "usb_type": "USB_CDP",
+        "usb_online": "1",
+        "usb_voltage_now_raw": "4573572",
+        "usb_input_current_now_raw": "525",
+        "main_supply_health": "Overheat",
+        "battery_die_health": "Cool",
+        "connector_health": "Cool"
+      }
+    ],
+    "power_scope": "Three read-only samples about 20 seconds apart in the same F20 boot; status is Charging/USB present, not proof of sustained net charge, fast charge or overall charging health",
+    "net_charge_gain_verified": false,
+    "raw_current_units": "OEM current values retained as returned; not assumed to follow standard microamp units",
+    "main_health_note": "All samples also expose main supply HEALTH=Overheat while battery=Good, battery die=Cool and USB connector=Cool. Preserve this unresolved OEM supply discrepancy; do not qualify the complete charging path.",
+    "no_battery_override": true,
+    "no_charging_control_write": true,
+    "original_images_reused": true,
+    "original_partition_reread": false,
+    "historical_images_copied": false
+  },
+  "current_mode": "RMX2072_11_F.20; user-confirmed normal display, ADB and boot completed; no further automatic phone actions",
+  "causal_limit": "Recovery succeeds after both reported 30-minute wall charging and hardware reset; this does not isolate low supply as the prior programmer failure cause or prove the initial drain mechanism."
 }

@@ -4,6 +4,11 @@ Current goal: recover boot and charging, before continuing Wi-Fi. The user
 reports that the battery ran out and the handset remains at the realme logo.
 They confirm only computer USB or short charging, not a sustained wall charge.
 
+Update after the user reports 30 minutes of wall charging: **F.20 is restored,
+ADB and boot completion pass, and the user confirms normal display without
+repeated restarts.** The phone remains in F.20. The earlier failed attempt and
+its unknown cause are preserved below; they do not describe the final state.
+
 ## Confirmed startup blocker
 
 The live USB interface is initially absent, then becomes diagnostic ACM COM7
@@ -64,4 +69,49 @@ Keep accepted display/GPU/input work; Wi-Fi is deferred, not abandoned.
 
 [Machine-readable evidence](../build/device/power-recovery-2026-11-30.json)
 records the port sequence and hashes of private logs without publishing device
-identifiers. F.20 recovery and charging acceptance remain pending.
+identifiers. At that initial checkpoint, F.20 recovery and charging acceptance
+were still pending.
+
+## After wall charging: F.20 recovery completed
+
+Reconnection initially still shows COM9/900E. With verified original images
+and the recovery listener ready, one requested hardware reset returns the
+handset to the realme logo and diagnostic COM7 rather than directly to 9008.
+The matching trial104 diagnostic then receives a software EDL request at
+56.34 seconds uptime; COM8 appears 0.547 seconds later.
+
+This time both Sahara and Firehose work. All 17 original super chunks, original
+boot and original DTBO receive successful programming acknowledgements, then
+the reset command completes. The existing original set is reused. No duplicate
+images are made and no full original-partition reread is performed.
+
+F.20 boot `154513cd-827c-4867-8abc-9bc77f3d9ddc` reports
+`RMX2072_11_F.20`, kernel 4.19, `sys.boot_completed=1`, working ADB and both
+original LP metadata slots matching. The user confirms the original screen
+looks normal and is not repeatedly restarting. This is a recovery result,
+not a new cold-start qualification.
+
+Three read-only same-boot power samples, approximately 20 seconds apart, show:
+
+- Battery level remains 17%; reported voltage is 3691, 3778, 3749 mV and
+  temperature is 29.4, 33.2, 31.8 C. These are F.20's reported values and are
+  not equated to the GSI gauge's pack-voltage representation.
+- Android identifies USB power, battery status 2; battery sysfs reports
+  `Charging`, `Good`, present=1. USB sysfs reports online=1, `USB_CDP`.
+- Fast charger is false. Charge-counter readings are 546000, 544000, 546000;
+  this short interval does not establish net charge gain or fast charging.
+- OEM raw current readings are retained without assuming standard microamp
+  units. The separate `main` supply reports `Overheat`, while battery health
+  is `Good` and battery-die/USB-connector health are `Cool`. This discrepancy
+  is recorded as unresolved, not silently treated as an overall charging pass.
+
+No battery overrides, charging-control writes or further GSI trial are issued.
+The bounded passive port observer is stopped after recovery and physical
+confirmation. No recovery writer or automatic phone action remains running.
+Continue wall charging in F.20 and confirm the percentage rises before further
+bring-up. The successful retry changes both charge duration and reset history;
+it does not prove low supply was the sole cause of the earlier failure.
+
+Before leaving GSI for routine use again, address its host-dependent display
+startup and unfinished charger/low-battery path. Preserve the accepted hardware
+work and Wi-Fi findings; do not resume Wi-Fi during this recovery.

@@ -59,15 +59,17 @@ See [VTS for HALs and kernels](https://source.android.com/docs/core/tests/vts), 
 
 ## Current priority: complete the six requested hardware outcomes
 
-November 30 interruption: recover boot/charging after reported battery
-depletion before resuming Wi-Fi. Live trial104 diagnostics prove the logo stall
-is the unreleased host display gate, followed by its 180-second EDL return.
-Sahara succeeds but Firehose configure fails before any storage write; after
-replug the port is 900E. Original recovery files are verified but F.20 is NOT
-yet restored. Await sustained wall charging and reconnection, then establish
-working EDL/Firehose, restore F.20 and measure battery/charging. Normal startup
-and depleted-battery charging must be addressed before leaving GSI for use away
-from the host. [Recovery record](docs/POWER_RECOVERY_2026-11-30.md).
+November 30 recovery: live trial104 diagnostics prove the logo stall is the
+unreleased host display gate, followed by its 180-second EDL return. The first
+Firehose attempt fails before storage writes and replug exposes 900E. After
+reported 30-minute wall charging and one hardware reset, software EDL and
+Firehose succeed: F.20 is restored, ADB/boot completion and both LP slots pass,
+and the user confirms normal display without reboot loops. Keep the phone in
+F.20 for charging; three short samples report USB power, Charging and 17%, but
+net gain/fast charging and an OEM supply-health discrepancy remain unqualified.
+No further automatic trial runs. Address normal startup and depleted-battery
+charging before leaving GSI for use away from the host; Wi-Fi is deferred.
+[Recovery record](docs/POWER_RECOVERY_2026-11-30.md).
 
 November 26 goals: (1) CPU/GPU frequency, scheduling and thermal control;
 (2) real Wi-Fi; (3) speaker, earpiece and vibration; (4) fingerprint, GNSS and
