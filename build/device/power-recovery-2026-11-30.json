@@ -1,0 +1,181 @@
+{
+  "date": "2026-11-30",
+  "result": "HOST_DISPLAY_GATE_CONFIRMED__F20_RECOVERY_BLOCKED_BEFORE_FLASH__AWAIT_WALL_CHARGE",
+  "goal": "Restore reliable boot and charging; Wi-Fi work deferred",
+  "user_report": {
+    "battery_depleted": true,
+    "display": "stuck at realme logo",
+    "only_pc_or_short_charge": true
+  },
+  "diagnostic": {
+    "kernel": "6.18.32-android17-5-maybe-dirty-4k",
+    "trial": "ufs-host-g3-gsi17-firststage-ufs-104",
+    "udc": "configured",
+    "uptime_seconds": 130.57,
+    "timer_seconds": 180,
+    "port": "COM7",
+    "utc": "2026-11-30T11:36:38.716994+00:00",
+    "boot_id": "49a742c9-dd04-4b15-98e1-84eb42ecac7b"
+  },
+  "observed": {
+    "display_gate_ready_matches_boot": true,
+    "display_start_marker_absent": true,
+    "previous_guard": "none",
+    "android_handoff_not_started": true,
+    "boot_argument_startupmode": "dc_charger",
+    "power_supply_nodes_present": false,
+    "current_battery_capacity": null
+  },
+  "cause": {
+    "logo_stall": "Trial104 host-gated display branch waits for /run/m3-display-start; the current matching gate exists and release marker is absent",
+    "automatic_edl": "Observed at the configured 180-second diagnostic return deadline",
+    "battery_drain": "Not established; GSI charger policy is unqualified and last Nov28 60 percent reading is historical",
+    "firehose_failure": "Sahara upload completed, then first configure WriteFile failed; after user replug the port enumerated 05c6:900e. Low supply versus other programmer/transport fault is unresolved"
+  },
+  "recovery": {
+    "original_inputs_verified": true,
+    "original_images_reused": true,
+    "original_partition_reread": false,
+    "original_image_copies": 0,
+    "sahara_uploaded": true,
+    "firehose_configure_acknowledged": false,
+    "storage_program_command_sent": false,
+    "storage_erase_command_sent": false,
+    "stock_restored": false,
+    "boot_dtbo_super_unchanged_by_this_attempt": true,
+    "manual_replug_count": 1,
+    "software_edl_return": {
+      "mode": "command",
+      "command_sent": true,
+      "status": "enumerated",
+      "acm_port": "COM7",
+      "identity": {
+        "kernel": "6.18.32-android17-5-maybe-dirty-4k",
+        "trial": "ufs-host-g3-gsi17-firststage-ufs-104",
+        "udc": "configured",
+        "uptime_seconds": 92.14,
+        "timer_seconds": 180
+      },
+      "edl_port": "COM8",
+      "edl_vid_pid": "05c6:9008",
+      "host_wait_seconds": 0.515,
+      "before_timer_deadline": true
+    },
+    "nonwriting_firehose_probe": {
+      "utc": "2026-11-30T11:40:36.158307+00:00",
+      "exit": 1,
+      "command": "configure plus nop only; no flash/erase/reset commands",
+      "success": false
+    }
+  },
+  "port_transitions": [
+    {
+      "utc": "2026-11-30T11:35:24.727145+00:00",
+      "usb_ports": [
+        {
+          "port": "COM7",
+          "vid": "1d6b",
+          "pid": "0104",
+          "description": "USB \u4e32\u884c\u8bbe\u5907 (COM7)"
+        }
+      ],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:37:29.165774+00:00",
+      "usb_ports": [],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:37:29.428779+00:00",
+      "usb_ports": [
+        {
+          "port": "COM8",
+          "vid": "05c6",
+          "pid": "9008",
+          "description": "Qualcomm HS-USB QDLoader 9008 (COM8)"
+        }
+      ],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:37:44.517818+00:00",
+      "usb_ports": [],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:38:10.978980+00:00",
+      "usb_ports": [
+        {
+          "port": "COM7",
+          "vid": "1d6b",
+          "pid": "0104",
+          "description": "USB \u4e32\u884c\u8bbe\u5907 (COM7)"
+        }
+      ],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:39:21.624817+00:00",
+      "usb_ports": [],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:39:21.883840+00:00",
+      "usb_ports": [
+        {
+          "port": "COM8",
+          "vid": "05c6",
+          "pid": "9008",
+          "description": "Qualcomm HS-USB QDLoader 9008 (COM8)"
+        }
+      ],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:41:19.539829+00:00",
+      "usb_ports": [],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:41:20.573934+00:00",
+      "usb_ports": [
+        {
+          "port": "COM9",
+          "vid": "05c6",
+          "pid": "900e",
+          "description": "Qualcomm HS-USB Diagnostics 900E (COM9)"
+        }
+      ],
+      "adb_present": false
+    },
+    {
+      "utc": "2026-11-30T11:44:48.286893+00:00",
+      "usb_ports": [],
+      "adb_present": false
+    }
+  ],
+  "next": "Charge with original/reliable wall charger for at least 30 minutes; on reconnect check live port, perform one hardware reset to fresh EDL if needed, restore the existing F20 set only after functioning Firehose, then measure real battery/charging and boot completion. Do not resume Wi-Fi or repeat cold-start qualification.",
+  "pending": "Wall charging completion and reconnection require user action; no flasher is running",
+  "private_records": {
+    "checks/power-recovery-2026-11-30/diagnostic-identity.json": "aacd0466fc50f3e806d57b3c8ecec29a845d4ca853c6bb379a76f9def3f5beae",
+    "checks/power-recovery-2026-11-30/diagnostic-identity.txt": "e00fd9a9dc121382ea278576398dabbc25e91e76f4409d132f488d5f83bd9c91",
+    "checks/power-recovery-2026-11-30/diagnostic-power.txt": "389fda1194587bd3f1d0b282601ac5548a0bbd72f8a3a8e75b83837c5357f2ca",
+    "checks/power-recovery-2026-11-30/edl-command.json": "9ab56278a52eded8117869353f8dec8957c1b3cfcef5fd2b9c055bf0b4043f2b",
+    "checks/power-recovery-2026-11-30/allow-restore.json": "195051a88b869abbae394635df3b963104750a8b010910e0156ccea6ac18e622",
+    "checks/power-recovery-2026-11-30/firehose-probe/result.json": "3778238e8a20c9c43cb923e6edb4df75d514bcfe0cf0de6d8009ec6652a02c7f",
+    "checks/power-recovery-2026-11-30/firehose-probe/probe.log": "64f4a645fe28a56942555c0dedd95b2de814b9d4e2e654e401698e229ed5315f",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/recovery-ready.json": "d854a845f70cb90cf67595454b92d63a018ae41b528ad2e11ca03a42ed1b6481",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/recovery-entry.log": "0435dfc9fde55552441c82e737ade24dd71373e9dccf92de7547aabbef9d5e0b",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/restore-super.log": "9d0fec453e42ae8f10ee9c0736afc071e3ffcf2ae45a038b8d2a882fe2c9d4e0",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/port_trace.txt": "b1f4e1f45b6abd1d60157e0e1c8d1e57b38fe98852826187f80a04ed4cf6f8cc",
+    "records/ufs-host-g3-gsi17-firststage-ufs-104-power-20261130-restore/timeline.jsonl": "da9128bd6be3e1203e00043b7c288a856cd5fb7554accfa46265d5b28045a585"
+  },
+  "port_log_prefix": {
+    "path": "checks/power-recovery-2026-11-30/ports.jsonl",
+    "bytes": 15018,
+    "sha256": "d2a1728a5cca7c32961eaba753bd34dd9639fe42015062927940b4620e2ba8f4",
+    "note": "Passive bounded monitor may append; hash covers exactly this prefix"
+  },
+  "reference": "https://www.realme.com/in/support/kw/doc/2083404"
+}
