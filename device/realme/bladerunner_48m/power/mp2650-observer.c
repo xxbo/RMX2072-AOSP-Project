@@ -66,7 +66,9 @@ static struct attribute *mp2650_attrs[] = {
 	&dev_attr_snapshot.attr,
 	NULL,
 };
-ATTRIBUTE_GROUPS(mp2650);
+static const struct attribute_group mp2650_group = {
+	.attrs = mp2650_attrs,
+};
 
 static int mp2650_observer_probe(struct i2c_client *client)
 {
@@ -90,7 +92,7 @@ static int mp2650_observer_probe(struct i2c_client *client)
 	for (i = 0; i < ARRAY_SIZE(observed_regs); i++)
 		dev_info(&client->dev, "M3CHARGER reg%02x=%02x\n",
 			 observed_regs[i], regs[observed_regs[i]]);
-	return devm_device_add_groups(&client->dev, mp2650_groups);
+	return devm_device_add_group(&client->dev, &mp2650_group);
 }
 
 static const struct of_device_id mp2650_observer_match[] = {

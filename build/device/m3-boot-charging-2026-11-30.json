@@ -133,7 +133,8 @@
   "charger_observer": {
     "source_commit": "81848d1f8f907c45395a11855d44a488482f9684",
     "ci_run_id": 46423142776,
-    "ci_status": "in_progress",
+    "ci_status": "failure",
+    "ci_failure": "devm_device_add_groups unavailable; corrected to singular helper from pinned headers",
     "effective_dt_checks_passed": true,
     "handset_test": "NOT RUN",
     "charging_control": false

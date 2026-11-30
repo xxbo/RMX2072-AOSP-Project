@@ -96,6 +96,12 @@ and does not register a power supply. ADC freshness remains unqualified.
 Kernel compilation and physical access are pending; this is preparation
 for charging control, not a working GSI charger.
 
+The first observer build (Actions run 46423142776) failed before producing
+a kernel: the pinned 6.18 headers provide `devm_device_add_group`, not the
+plural helper used initially. The observer now registers its single read-only
+attribute group through the supported API. This failed build was never flashed;
+the phone remains in restored F.20 while the corrected build is validated.
+
 The pinned [Oplus implementation](https://github.com/SM8250-Common/android_kernel_realme_sm8250/blob/b76eb6c93add8152b1aa873da0d8d7f495cccab0/drivers/power/oplus/charger_ic/oplus_mp2650.c)
 matches the F.20 dump layout, including a word read at 0x1c and the named
 0x48/49/2d/30 tail. Its checked Git blob is
