@@ -170,6 +170,8 @@ def main():
         raise ValueError('Upstream PON/PS_HOLD drivers are not built in')
     rd = (current / 'ramdisk/ramdisk.cpio.gz').read_bytes()
     provenance = json.loads((current / 'ramdisk/ramdisk-provenance.json').read_text())
+    if provenance.get('display_autostart') and not (provenance.get('display_staged') and provenance.get('autonomous_ufs')):
+        raise ValueError('Invalid autonomous display provenance')
     if dt.get('performance') and (not kernel.get('performance') or not provenance.get('gpu_firmware')):
         raise ValueError('Native Adreno requires checked kernel options and early GPU firmware')
     if dt.get('wifi'):
@@ -262,8 +264,10 @@ def main():
                   status='packaged-not-device-tested')
     # The autonomous UFS ramdisk variant also hosts gated display experiments.
     # A retained Android guardian does not remove that next-boot host gate.
-    record['boot_start_policy'] = 'host-gated-display' if provenance.get('display_staged') else 'autonomous-ufs'
-    record['host_start_required_after_every_reboot'] = bool(provenance.get('display_staged'))
+    gated = bool(provenance.get('display_staged')) and not provenance.get('display_autostart', False)
+    record['boot_start_policy'] = 'host-gated-display' if gated else 'autonomous-ufs'
+    record['display_autostart'] = provenance.get('display_autostart', False)
+    record['host_start_required_after_every_reboot'] = gated
     record['single_dsc_test'] = a.single_dsc_test
     record['solid_fill_test'] = a.solid_fill_test
     record['panel_readback_test'] = a.panel_readback_test

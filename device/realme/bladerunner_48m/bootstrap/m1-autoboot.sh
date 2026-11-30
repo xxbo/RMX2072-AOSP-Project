@@ -1,6 +1,7 @@
 #!/bin/busybox sh
 # Autonomous UFS boot, except explicitly host-gated display experiments below.
-# The staged-display variant needs a host signal on every boot.
+# Display staging and host permission are separate: normal staged boots start
+# locally; the explicit diagnostic variant still waits for a host signal.
 set -eu
 export PATH=/bin:/sbin
 /bin/busybox --install -s /bin
@@ -24,7 +25,7 @@ printf 'M1AUTO boot=%s previous=%s\n' "$boot" "$previous" > /dev/kmsg
 # readback, even if the previous RAM journal is damaged. It never starts
 # Android by itself. Preserve the journal decision rather than treating it as
 # retained. The outer 180-second supervisor still bounds an absent host.
-if [ -f /m3-display-staged ]; then
+if [ -f /m3-display-staged ] && [ ! -f /m3-display-autostart ]; then
     printf '%s\n' "$boot" > /run/m3-display-gate-ready
     printf '%s\n' "$previous" > /run/m3-display-previous-guard
     /bin/busybox sh /diag-init.sh < /dev/null > /dev/kmsg 2>&1 &
@@ -44,11 +45,18 @@ elif [ "$previous" != none ] && [ "${previous##*state=}" != retained ]; then
     sleep 60
     exec /bin/reboot-edl edl
 fi
+# Keep the same pins -> fabric -> core ordering without opening a USB console.
+# This comes after the previous-boot guard: autostart must not bypass recovery.
+if [ -f /m3-display-autostart ]; then
+    [ -f /m3-display-staged ]
+    printf '%s\n' "$boot" > /run/m3-display-start
+fi
 mark attempt
 autonomous=1
-[ ! -f /m3-display-staged ] || autonomous=0
+if [ -f /m3-display-staged ] && [ ! -f /m3-display-autostart ]; then autonomous=0; fi
 printf 'M1EVENT autonomous=%s\nM1EVENT boot_id=%s\n' "$autonomous" "$boot" > /run/m1-autoboot.events
 [ ! -f /m3-display-staged ] || printf 'M1EVENT display_staged=1\n' >> /run/m1-autoboot.events
+[ ! -f /m3-display-autostart ] || printf 'M1EVENT display_autostart=1\n' >> /run/m1-autoboot.events
 printf 'M1EVENT previous_guard=%s\n' "$previous" >> /run/m1-autoboot.events
 printf 'M1EVENT boot_usb_state=%s\n' "$(cat /sys/class/udc/*/state 2>/dev/null || echo unavailable)" >> /run/m1-autoboot.events
 # A real RTC is not yet available. Do not supply invented UTC to the optional

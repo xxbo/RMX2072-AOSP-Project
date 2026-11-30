@@ -51,10 +51,12 @@ class FirmwareTests(unittest.TestCase):
                 with self.assertRaises(ValueError):self.manifest(raw)
 
     def test_low_missing_invalid_battery_blocks_next_live_trial(self):
-        for value in ('1','24','101','-1','','Permission denied','25\n0'):
+        for value in ('1','14','101','-1','','Permission denied','15\n0'):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError):validate_live_trial_battery(value)
-        self.assertEqual(validate_live_trial_battery('25\n'),25)
+        self.assertEqual(validate_live_trial_battery('15\n'),15)
+        self.assertEqual(validate_live_trial_battery('19\n'),19)
+        self.assertEqual(validate_live_trial_battery('100\n'),100)
 
 
 class BoardFirmwareTests(unittest.TestCase):

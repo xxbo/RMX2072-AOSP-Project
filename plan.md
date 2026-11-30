@@ -59,6 +59,17 @@ See [VTS for HALs and kernels](https://source.android.com/docs/core/tests/vts), 
 
 ## Current priority: complete the six requested hardware outcomes
 
+November 30 resumed work: remove the display experiment's host startup
+dependency first, implement the actual dual-cell charging path next, then
+resume Wi-Fi. The new local staged-start option preserves display ordering
+and failed-boot recovery; 28 focused host checks pass, handset proof pending.
+F.20 live topology confirms MP2650/DA9313/VOOC alongside SMB5 and the gauge;
+GSI currently has only the gauge. The user explicitly changed the minimum
+trial capacity to 15%, used consistently for F.20/GSI entry. Keep the same
+kernel/GSI/vendor/test seeds for startup validation and restore F.20 for
+charging until the GSI charger is qualified. No repeated cold-start tests.
+[Startup and charging work](docs/M3_BOOT_CHARGING_2026-11-30.md).
+
 November 30 recovery: live trial104 diagnostics prove the logo stall is the
 unreleased host display gate, followed by its 180-second EDL return. The first
 Firehose attempt fails before storage writes and replug exposes 900E. After

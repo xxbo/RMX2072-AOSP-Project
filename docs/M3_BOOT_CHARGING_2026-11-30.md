@@ -1,0 +1,65 @@
+# Autonomous staged startup and charging
+
+Current goal: remove the host-only display start gate, then implement the
+board's charging path before resuming Wi-Fi. Preserve trial104's kernel,
+display/GPU/90 Hz, source vendor, GSI and isolated RAM test volumes.
+
+## Startup change
+
+The new explicit `--display-autostart` mode keeps the existing three-stage
+pins/fabric/core bind sequence and all accepted panel settings. The phone
+creates its own same-boot start token after checking the previous-boot journal.
+It does not launch the ACM shell or write stage progress to an unattached
+serial console. A failed/pending/unreadable journal still enters recovery.
+
+The historical host-gated mode remains available for deliberate experiments.
+Ramdisk, boot provenance and trial runner now distinguish the two modes;
+the autonomous observer never sends a display-release command. A vendor-only
+rebuild must retain the selected startup policy. Device acceptance is pending
+on the new candidate; shell fixtures alone are not a handset pass.
+
+The user explicitly selected a 15% minimum on November 30. Both F.20 and GSI
+trial entry use the same live-reading validator and record the threshold.
+Missing, malformed, below-15 and above-100 readings remain rejected. This
+does not change battery reporting or establish charging acceptance.
+
+## F.20 charging reference
+
+Read-only capture remains in the same restored F.20 boot. Capacity advances
+from the recovery's 17% to 18% and then 19%, with USB power and Charging status.
+No charger register/GPIO write, I2C scan, battery override or partition read is
+used. This establishes reported charge gain in F.20, not GSI charging or fast
+charge acceptance. The separate SMB `main` health still reports Overheat while
+battery health is Good; its meaning is not yet qualified on this firmware.
+
+Actual bound devices and DT paths:
+
+| Component | F.20 evidence | Current 6.18 state |
+| --- | --- | --- |
+| MP2650 | `6-005c`, SE5 at `0x994000`, `oplus,mp2650-charger` | Not bound |
+| DA9313 divider | `9-0068`, SE16 at `0x888000` | Not bound |
+| BQ28Z610 gauge | `9-0055`, OEM bq27541 driver; DT has `qcom,batt_bq28z610` | Accepted upstream measurement-only driver |
+| VOOC controller | `9-0026`, `stm8s-fastcg` driver; actual IC revision not read | Not bound |
+| PM8150B SMB5 | platform `qcom,qpnp-smb5`; owns exposed USB/main/battery supplies | Not bound |
+
+The [official SM8250 charger glue](https://github.com/realme-kernel-opensource/realmeX50Pro-5GPlay_AndroidQ-kernel-source/blob/24a15224fbae8ab0e8ba29a9046c06ee7a9f53a4/drivers/power/oppo/charger_ic/oppo_battery_msm8250.c#L16202)
+selects SMB5 charging operations for one cell and the external charger
+operations for the two-cell branch. The [MP2650 operations](https://github.com/realme-kernel-opensource/realmeX50Pro-5GPlay_AndroidQ-kernel-source/blob/24a15224fbae8ab0e8ba29a9046c06ee7a9f53a4/drivers/power/oppo/charger_ic/oppo_mp2650.c#L1748)
+control charge enable, current, float voltage and watchdog. Board20607 source
+sets `qcom,vbatt_num=2`; verify against captured live DT properties too.
+The original probe resets/enables the charger and programs a 40-second
+watchdog. Copying that probe blindly would change power before validating
+its 6.18 dependencies. Original Q source is a reference, not an exact F.20
+binary-source match.
+
+The community [SMB5 v4 proposal](https://lists.openwall.net/linux-kernel/2026/08/20/748)
+is useful for PM8150B register/Type-C boundaries. Its single-cell validation
+on another handset does not cover this board's MP2650 dual-cell path.
+
+Next charging work: establish SE5 access and read the external charger's
+actual state, preserve DA9313/OTG/VOOC ownership, then port normal USB charging
+with measured pack/current/temperature feedback and watchdog handling.
+Gauge visibility alone must never be recorded as a working charger.
+
+Wi-Fi address initialization/scan/connection remains deferred until these
+startup and charging tasks have their own device evidence.

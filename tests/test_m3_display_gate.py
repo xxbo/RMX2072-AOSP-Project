@@ -44,6 +44,23 @@ class DisplayGateTest(unittest.TestCase):
             self.assertEqual(self.run_capture(d, self.evidence(1)), self.boot)
             self.assertEqual(json.loads((d/'host-events.jsonl').read_text())['event'], 'autonomous_handoff_observed')
 
+    def test_staged_autostart_needs_no_host_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            evidence = self.evidence(1)+'M1EVENT display_staged=1\nM1EVENT display_autostart=1\n'
+            self.assertEqual(self.run_capture(d, evidence), self.boot)
+            self.assertEqual(json.loads((d/'host-events.jsonl').read_text())['event'], 'autonomous_handoff_observed')
+
+    def test_conflicting_modes_are_not_autonomous_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'Ambiguous'):
+                self.run_capture(Path(tmp), self.evidence(1)+'M1EVENT autonomous=0\n')
+
+    def test_autostart_cannot_claim_host_gated_start(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'Inconsistent'):
+                self.run_capture(Path(tmp), self.evidence(0)+'M1EVENT display_autostart=1\n')
+
 
 if __name__ == '__main__':
     unittest.main()

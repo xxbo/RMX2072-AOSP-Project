@@ -83,6 +83,7 @@ def main():
     p.add_argument('--trial', required=True)
     p.add_argument('--openssl', type=Path, help='OpenSSL executable; defaults to the executable on PATH')
     p.add_argument('--display-staged', action='store_true', help='Keep the diagnostic USB gate and native staged display paths')
+    p.add_argument('--display-autostart', action='store_true', help='Retain local startup of the staged display without host permission')
     p.add_argument('--policy-proof', type=Path, help='Strict compilation record for the exact composed policy')
     p.add_argument('--input-devices', action='store_true', help='Include the M3 touch and volume-key bindings')
     p.add_argument('--battery-gauge', action='store_true', help='Include the external BQ28Z610 measurement path')
@@ -94,6 +95,8 @@ def main():
     p.add_argument('--remove-wifi-overlay', action='store_true', help='Explicitly withdraw the failed mainline RRO; use the wifi-rollback preflight before writing')
     p.add_argument('--panel-refresh', type=int, choices=(60, 90), default=60)
     a = p.parse_args()
+    if a.display_autostart and not a.display_staged:
+        p.error('--display-autostart requires --display-staged')
     if a.battery_gauge and not a.input_devices:
         p.error('--battery-gauge requires --input-devices')
     if not re.fullmatch(r'ufs-host-g3-gsi17-firststage-ufs-\d{2,3}', a.trial):
@@ -119,6 +122,8 @@ def main():
     prior = json.loads((current/'usb-build.json').read_text())
     check_retained_peripherals(prior, vars(a))
     display_flags = retained_display_flags(prior, a.display_staged)
+    if bool(prior.get('display_autostart')) != a.display_autostart:
+        raise ValueError('Vendor rebuild must retain the prior display startup policy; change it in a boot-only recipe')
     wifi_flags = retained_wifi_flags(prior, a.wifi_firmware, a.wifi_board_file)
     if prior.get('wifi') and not (a.performance and a.battery_gauge):
         p.error('Retaining Wi-Fi requires --performance and --battery-gauge')
@@ -208,6 +213,7 @@ def main():
         '--ndk', a.ndk.resolve(), '--adb-public-key', a.adb_public_key.resolve(),
         '--board-source', a.board_source.resolve(), '--trial', a.trial, '--display',
         *(['--display-staged'] if a.display_staged else []),
+        *(['--display-autostart'] if a.display_autostart else []),
         *(['--input-devices'] if a.input_devices else []),
         *(['--battery-gauge'] if a.battery_gauge else []),
         *(['--performance'] if a.performance else []), '--panel-refresh', a.panel_refresh,
@@ -220,6 +226,7 @@ def main():
                   strict_compile_input_sha256=policy['combined_vendor_policy_sha256'],
                   policy_proof_reused_for_identical_statements=True,
                   source_gsi_sha256=system_sha, scratch=seeds, display_staged=a.display_staged,
+                  display_autostart=a.display_autostart,
                   retained_display_flags=display_flags,
                   retained_wifi_flags=wifi_flags,
                   openssl_version=openssl_version,

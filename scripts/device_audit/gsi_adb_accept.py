@@ -22,6 +22,11 @@ def fetch_autonomous(output):
     from uuid import UUID
     UUID(boot)
     evidence=shell('cat /data/local/tmp/rmx-m1-boot.txt')
+    modes = re.findall(r'^M1EVENT autonomous=(.*)$', evidence, re.M)
+    if len(modes) != 1 or modes[0] not in ('0', '1'):
+        raise ValueError('Ambiguous autonomous boot evidence')
+    if 'M1EVENT display_autostart=1\n' in evidence and (modes[0] != '1' or 'M1EVENT display_staged=1\n' not in evidence):
+        raise ValueError('Inconsistent display autostart evidence')
     gated = 'M1EVENT autonomous=0\n' in evidence and 'M1EVENT display_staged=1\n' in evidence
     if ('M1EVENT autonomous=1\n' not in evidence and not gated) or set(re.findall(r'^M1EVENT boot_id=(.*)$',evidence,re.M))!={boot}:
         raise ValueError('Autonomous evidence absent or from another boot')

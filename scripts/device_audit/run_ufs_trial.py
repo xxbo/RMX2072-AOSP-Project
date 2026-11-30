@@ -24,6 +24,16 @@ import time
 from uuid import UUID
 
 
+def host_display_gate(ramdisk):
+    autostart = ramdisk.get('display_autostart', False)
+    staged = ramdisk.get('display_staged', False)
+    if not isinstance(autostart, bool) or not isinstance(staged, bool):
+        raise ValueError('Display startup flags must be boolean')
+    if autostart and not (staged and ramdisk.get('autonomous_ufs')):
+        raise ValueError('Display autostart requires staged autonomous UFS')
+    return staged and not autostart
+
+
 def validate_boot_only(previous, stable, candidate, scratch, live):
     """Require an unchanged container/volume seed and a retained same-boot GSI."""
     if previous['candidate'] != candidate or previous['scratch'] != scratch:
@@ -65,11 +75,14 @@ def verify_edl_boot_only_readbacks(previous, read_boot, read_super):
     read_super('candidate-super-read', previous['candidate']['parts'])
 
 
+MIN_TRIAL_BATTERY_PERCENT = 15  # User-selected minimum, 2026-11-30.
+
+
 def validate_live_trial_battery(raw):
-    """Require a current gauge reading before a new GSI-origin trial."""
+    """Use one live-capacity gate for both F.20 and GSI trial entry."""
     text = raw.strip()
-    if not re.fullmatch(r'[0-9]{1,3}', text) or not 25 <= int(text) <= 100:
-        raise ValueError('Trial requires a current battery capacity of at least 25 percent: '+repr(text))
+    if not re.fullmatch(r'[0-9]{1,3}', text) or not MIN_TRIAL_BATTERY_PERCENT <= int(text) <= 100:
+        raise ValueError(f'Trial requires a current battery capacity of at least {MIN_TRIAL_BATTERY_PERCENT} percent: '+repr(text))
     return int(text)
 
 
@@ -318,7 +331,7 @@ def main():
       proof=inspect(prior/'live',stable['identity'][2])
       from gsi_adb_accept import shell
       capacity=validate_live_trial_battery(shell('cat /sys/class/power_supply/bq28z610-0/capacity'))
-      (dest/'battery-before.json').write_text(json.dumps(dict(capacity_percent=capacity,boot_id=proof['identity'][2],source='bq28z610-0',utc=datetime.now(timezone.utc).isoformat()))+'\n')
+      (dest/'battery-before.json').write_text(json.dumps(dict(capacity_percent=capacity,minimum_percent=MIN_TRIAL_BATTERY_PERCENT,boot_id=proof['identity'][2],source='bq28z610-0',utc=datetime.now(timezone.utc).isoformat()))+'\n')
      scratch=json.loads((p/'volumes/scratch.json').read_text())
      if args.edl_boot_only_from:
       previous_boot_sha=validate_edl_boot_only(previous,stable,candidate,scratch)
@@ -334,13 +347,15 @@ def main():
     else:
      info=phone('getprop ro.product.model; getprop ro.build.display.id; getprop sys.boot_completed; getprop ro.boot.flash.locked').splitlines()
      assert info==['RMX2072','RMX2072_11_F.20','1','0']
-     assert int(phone('cat /sys/class/power_supply/battery/capacity'))>=25
+     capacity=validate_live_trial_battery(phone('cat /sys/class/power_supply/battery/capacity'))
+     (dest/'battery-before.json').write_text(json.dumps(dict(capacity_percent=capacity,minimum_percent=MIN_TRIAL_BATTERY_PERCENT,boot_id=phone('cat /proc/sys/kernel/random/boot_id'),source='F20 battery',utc=datetime.now(timezone.utc).isoformat()))+'\n')
      verify_stock_phone_digest(phone,candidate['source_sha256'],args.verify_stock_partitions)
      for slot in (0,1):assert phone(f'lpdump -s {slot}')==(stock/f'slot{slot}.txt').read_text().strip()
      geometry=phone('readlink -f /dev/block/by-name/super; cat /sys/class/block/sda10/start /sys/class/block/sda10/size /sys/class/block/sda/queue/logical_block_size').splitlines()
      assert geometry==['/dev/block/sda10','1544256','17317888','4096']
     if args.retain_gsi:
      rd=json.loads((p/'ramdisk/ramdisk-provenance.json').read_text())
+     host_display_gate(rd)
      assert rd.get('guarded_adb') and rd['trial_id']==trial
     (dest/'inputs.json').write_text(json.dumps(dict(trial=trial,source_commit=subprocess.check_output(['git','-C',str(audit.parents[1]),'rev-parse','HEAD'],text=True).strip(),kernel=json.loads((p/'kernel/provenance.json').read_text()),boot=boot,candidate=candidate,scratch=json.loads((p/'volumes/scratch.json').read_text()),usb_build=json.loads((p/'usb-build.json').read_text()) if args.retain_gsi else None,ramdisk=json.loads((p/'ramdisk/ramdisk-provenance.json').read_text())),indent=2)+'\n')
     event(('Historical GSI inputs only; fresh EDL partition verification required' if args.edl_boot_only_from else 'Retained GSI identity and checked vendor-update plan' if args.vendor_update_from else 'Retained GSI identity and unchanged container/volumes' if args.boot_only_from else 'F.20 identity and geometry')+'; complete recovery and candidate inputs verified')
@@ -372,7 +387,7 @@ def main():
     event('Candidate boot and full super readback passed; starting physical test')
     env=dict(os.environ,PYTHONPATH=str(w/'serial-deps'))
     with (dest/'observer.log').open('xb') as log,(dest/'usb-observer.log').open('xb') as usb_log:
-     observer=subprocess.Popen([sys.executable,'-u',audit/'observe_ufs_first_stage.py','--trial',trial,'--output',dest/'live','--observe-adb']+(['--retain-gsi'] if args.retain_gsi else [])+(['--autonomous'] if args.retain_gsi and rd.get('autonomous_ufs') else [])+(['--staged-display'] if args.retain_gsi and rd.get('display_staged') else []),stdout=log,stderr=subprocess.STDOUT,env=env)
+     observer=subprocess.Popen([sys.executable,'-u',audit/'observe_ufs_first_stage.py','--trial',trial,'--output',dest/'live','--observe-adb']+(['--retain-gsi'] if args.retain_gsi else [])+(['--autonomous'] if args.retain_gsi and rd.get('autonomous_ufs') else [])+(['--staged-display'] if args.retain_gsi and host_display_gate(rd) else []),stdout=log,stderr=subprocess.STDOUT,env=env)
      usb=subprocess.Popen(['pwsh','-NoProfile','-File',audit/'watch_trial_usb.ps1','-Output',dest/'usb.jsonl','-HandoffEvents',dest/'live/host-events.jsonl'],stdout=usb_log,stderr=subprocess.STDOUT)
      end=time.monotonic()+20
      while not (dest/'usb.jsonl').exists() and time.monotonic()<end:
@@ -414,7 +429,7 @@ def main():
      try:usb.wait(timeout=10)
      except subprocess.TimeoutExpired:usb.terminate();usb.wait(5)
     if retained:
-     gated=bool(rd.get('display_staged'))
+     gated=host_display_gate(rd)
      (dest/'gsi-retained.json').write_text(json.dumps(dict(current_mode='Android 17 GSI',candidate_super_retained=True,stock_restored=False,retention_scope='current-boot-only',host_start_required_after_every_reboot=gated,stable=json.loads((dest/'live/gsi-stable.json').read_text())),indent=2)+'\n')
      event('GSI ADB stable in this boot; guardian retained and phone left running Android 17')
      if gated:

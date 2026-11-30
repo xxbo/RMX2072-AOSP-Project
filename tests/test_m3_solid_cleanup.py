@@ -33,8 +33,9 @@ class SolidCleanupTest(unittest.TestCase):
                 '/sys/module/msm/parameters/rmx2072_solid_fill', q(control)).replace(
                 '/run/m3-display.txt', q(log)).replace('/bin/drm-panel-smoke', 'bash '+q(child))
             parent = temp/'parent.sh'
-            parent.write_text('set -eu\n'+block)
+            parent.write_text('set -eu\nm3_phase() { :; }\n'+block)
             result = subprocess.run([BASH, parent.as_posix()], capture_output=True, timeout=12)
+            self.assertTrue(log.exists(), result.stderr.decode(errors='replace'))
             return result.returncode, log.read_text(), None if broken_control else control.read_text()
 
     def test_success_still_clears_a_probe_that_left_fill_enabled(self):

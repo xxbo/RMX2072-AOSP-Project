@@ -1,5 +1,5 @@
 #!/bin/busybox sh
-# Populate only the selected display stage, with a live pre-policy USB record.
+# Populate only the selected display stage, recording locally on autostart.
 set -eu
 [ -f /m3-display-staged ]
 stage=$1
@@ -15,7 +15,8 @@ driver=/sys/bus/platform/drivers/rmx2072-ufs-phy-bus
 mark() {
     line="M3BIND boot=$boot stage=$stage state=$1 uptime=$(cut -d' ' -f1 /proc/uptime)"
     echo "$line"
-    echo "$line" > /dev/ttyGS0
+    # An unattached ACM write can block. Autonomous boots use only local logs.
+    if [ ! -f /m3-display-autostart ]; then echo "$line" > /dev/ttyGS0; fi
     echo "$line" > /dev/kmsg
 }
 wlan_pins() {

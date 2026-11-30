@@ -55,6 +55,7 @@ def main():
     p.add_argument('--wifi-board-file', type=pathlib.Path, help='Explicitly add the exact retained F.20 board ELF')
     p.add_argument('--solid-fill-test', action='store_true', help='Bounded native SSPP solid-fill isolation with independent parent cleanup')
     p.add_argument('--display-staged', action='store_true', help='Wait for USB log capture before binding the three display stages')
+    p.add_argument('--display-autostart', action='store_true', help='Start the same display stages locally without a host gate')
     p.add_argument('--first-frame-trace', action='store_true', help='Opt in to bounded native DSI/PLL/MDP tracing')
     p.add_argument('--project-vendor', type=pathlib.Path, help='Directory with CI-built vendor.img and vendor.json')
     p.add_argument('--ufs-first-stage', type=pathlib.Path, metavar='PROFILE',
@@ -74,6 +75,8 @@ def main():
                    help='Wait 1..120 seconds after UDC discovery before binding')
     p.add_argument('--snapshot-delays', help='Comma-separated 1..60 second snapshot intervals')
     a = p.parse_args()
+    if a.display_autostart and not (a.display_staged and a.autonomous_ufs):
+        p.error('--display-autostart requires --display-staged and --autonomous-ufs')
     if a.wifi_board_file and not a.wifi_firmware:
         p.error('--wifi-board-file requires --wifi-firmware')
     if a.first_frame_trace and not a.display_staged:
@@ -225,6 +228,8 @@ def main():
                     (root/'scripts/device_audit/display_snapshot.sh').read_bytes().replace(b'\r\n', b'\n'))
                 if a.display_staged:
                     add('m3-display-staged', 0o100444, b'1\n')
+                    if a.display_autostart:
+                        add('m3-display-autostart', 0o100444, b'1\n')
                     if a.first_frame_trace:
                         add('m3-first-frame-trace', 0o100444, b'1\n')
                     add('bin/display-clock-trace', 0o100755,
@@ -390,6 +395,7 @@ def main():
         report['scratch_volumes'] = scratch
     report['autonomous_ufs'] = a.autonomous_ufs
     report['display_staged'] = a.display_staged
+    report['display_autostart'] = a.display_autostart
     report['gpu_firmware'] = gpu_firmware_proof
     report['wifi_firmware'] = wifi_firmware_proof
     report['first_frame_trace'] = a.first_frame_trace

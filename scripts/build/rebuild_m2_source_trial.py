@@ -16,6 +16,7 @@ def main():
     p.add_argument('--trial', required=True)
     p.add_argument('--display', action='store_true', help='Build the M3 DRM candidate and physical KMS probe')
     p.add_argument('--display-staged', action='store_true', help='Gate staged display binding on diagnostic USB capture')
+    p.add_argument('--display-autostart', action='store_true', help='Start the staged display locally, preserving failed-boot recovery')
     p.add_argument('--single-dsc-test', action='store_true', help='Opt in to the RM19795 single DSC isolation experiment')
     p.add_argument('--solid-fill-test', action='store_true', help='Opt in to native SSPP hardware pixel generation')
     p.add_argument('--panel-readback-test', action='store_true', help='Opt in to one-shot RM19795 status/PPS readback')
@@ -32,6 +33,8 @@ def main():
     p.add_argument('--wifi-board-file', type=Path, help='Exact retained same-handset F.20 board ELF')
     p.add_argument('--panel-refresh', type=int, choices=(60, 90), default=60)
     a = p.parse_args()
+    if a.display_autostart and not a.display_staged:
+        p.error('--display-autostart requires --display-staged')
     if a.wifi_board_file and not a.wifi_firmware:
         p.error('--wifi-board-file requires --wifi-firmware')
     if a.wifi and not (a.performance and a.battery_gauge):
@@ -125,6 +128,7 @@ def main():
         *(['--wifi-board-file', a.wifi_board_file.resolve()] if a.wifi_board_file else []),
         *(['--display-staged'] if a.display_staged else []),
         *(['--solid-fill-test'] if a.solid_fill_test else []),
+        *(['--display-autostart'] if a.display_autostart else []),
         *(['--first-frame-trace'] if a.first_frame_trace else []))
     run(sys.executable, build / 'pack_m2_source_boot.py', '--workspace', work,
         '--panel-refresh', a.panel_refresh,
@@ -140,6 +144,7 @@ def main():
                   kernel=kernel['image_sha256'], witness=sha(current / 'first-stage-witness'),
                   source_first_stage=init, source_device_trees=True,
                   display=a.display,
+                  display_autostart=a.display_autostart,
                   display_staged=a.display_staged, input_devices=a.input_devices, battery_gauge=a.battery_gauge,
                   performance=a.performance, wifi=a.wifi, panel_refresh=a.panel_refresh,
                   single_dsc_test=a.single_dsc_test,

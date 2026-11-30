@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-30",
+  "goal": "Autonomous staged startup, then real board charging, then Wi-Fi",
+  "result": "HOST_TESTS_PASS_DEVICE_START_PENDING_CHARGER_NOT_IMPLEMENTED",
+  "host_tests": {
+    "count": 28,
+    "pass": true,
+    "suites": [
+      "test_display_autostart.py",
+      "test_m3_display_gate.py",
+      "test_m3_framework_boot.py",
+      "test_m3_solid_cleanup.py",
+      "test_power_ready.py",
+      "test_wifi_firmware.py"
+    ]
+  },
+  "minimum_trial_capacity_percent": 15,
+  "minimum_requested_by_user": true,
+  "f20_capture": {
+    "utc": "2026-11-30T12:32:38.976239+00:00",
+    "boot_id": "154513cd-827c-4867-8abc-9bc77f3d9ddc",
+    "firmware": "RMX2072_11.F.20_3200_202401191645",
+    "kernel": "4.19.157-perf+",
+    "same_boot": true,
+    "device_writes": false,
+    "scope": "read-only driver, DT and power_supply evidence; no bus or register probes",
+    "files": {
+      "identity-before.txt": "67b26ffa3705af26cea03f5ad37467f2b1dd7a888eac52da0a61e1dfd3eb06c4",
+      "topology.txt": "4ee7e200e6393d91a38c05ac050fb574db86ac740378978502da91014837fb74",
+      "board-properties.txt": "ee207f120d3acf5175c4f1fa7dc710197c1a0d1399eb9243921fa66727df0344",
+      "battery.txt": "4b3b3356f5b74c6a37ecbc3f078b14e7ee82881014453d1a64ba4deaee8f294e",
+      "charger-log.txt": "366949a655af0e6926a2173edca352f5a1cf2988c83f2554ba06fcd933d6113f",
+      "power-gpio.txt": "79574cb3df33d52a5c4dd8589dff426bd0298ff76785b3f029d411fe9b00b056",
+      "identity-after.txt": "67b26ffa3705af26cea03f5ad37467f2b1dd7a888eac52da0a61e1dfd3eb06c4"
+    }
+  },
+  "raw_path": "checks/charging-2026-11-30/f20",
+  "observed_f20_capacity_percent": 19,
+  "gsi_charging": "NOT IMPLEMENTED; gauge-only",
+  "no_stock_image_copies": true,
+  "stock_partition_reread": false
+}
