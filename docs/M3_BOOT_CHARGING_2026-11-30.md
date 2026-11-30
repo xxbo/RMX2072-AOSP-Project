@@ -112,8 +112,9 @@ The observer reads a whitelist of configuration/status/ADC bytes, excludes
 the 0x14 fault latch, and provides a read-only snapshot. It performs no
 charger writes, reset, watchdog kick, ADC setup, OTG/VOOC/divider operation
 and does not register a power supply. ADC freshness remains unqualified.
-Kernel compilation and physical access are pending; this is preparation
-for charging control, not a working GSI charger.
+The corrected kernel build (Actions run 46427645495, source 7b3467d)
+passes. Physical access remains pending; this is preparation for charging
+control, not a working GSI charger.
 
 The first observer build (Actions run 46423142776) failed before producing
 a kernel: the pinned 6.18 headers provide `devm_device_add_group`, not the

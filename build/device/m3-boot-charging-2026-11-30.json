@@ -133,7 +133,7 @@
   "charger_observer": {
     "source_commit": "7b3467d858fa4132d68d8e9519603bee7019bd16",
     "ci_run_id": 46427645495,
-    "ci_status": "in_progress",
+    "ci_status": "success",
     "previous_ci_failure": {
       "run_id": 46423142776,
       "reason": "devm_device_add_groups unavailable; corrected to singular helper from pinned headers",
@@ -141,6 +141,8 @@
     },
     "effective_dt_checks_passed": true,
     "handset_test": "NOT RUN",
-    "charging_control": false
+    "charging_control": false,
+    "artifact_id": 15384129690,
+    "artifact_archive_digest": "sha256:bf7a08c87d5baafb5e152ea135bb28cae61b692f752ce9d4fd0317ac714c8019"
   }
 }
