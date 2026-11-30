@@ -1,8 +1,8 @@
 # Autonomous staged startup and charging
 
 Current goal: remove the host-only display start gate, then implement the
-board's charging path before resuming Wi-Fi. Preserve trial104's kernel,
-display/GPU/90 Hz, source vendor, GSI and isolated RAM test volumes.
+board's charging path before resuming Wi-Fi. Preserve the accepted kernel
+patches, display/GPU/90 Hz, source vendor, GSI and isolated RAM test volumes.
 
 ## Startup change
 
@@ -46,7 +46,7 @@ keep-connected property is absent from our pinned implementation. This is
 source-level explanation consistent with the log, not a captured kernel
 suspend trace or proof of the full black-screen cause.
 
-The next charger observation uses the existing temporary `--keep-awake`
+Trial 106 uses the existing temporary `--keep-awake`
 capture option on the RAM test volume. It retries between framework dumps
 so that late boot completion cannot leave it waiting for another full capture
 iteration past the observed screen timeout. This only isolates the charger
@@ -63,6 +63,56 @@ trial entry use the same live-reading validator and record the threshold.
 Missing, malformed, below-15 and above-100 readings remain rejected. This
 does not change battery reporting or establish charging acceptance.
 
+## Trial 106: physical charging observation
+
+The corrected observer kernel and its source-built trees pass the 17 bounded
+preflight checks and all 17 candidate-super readback chunks. The GSI, vendor,
+test seeds and existing kernel patches are unchanged. The only new kernel
+configuration is `CONFIG_RMX2072_MP2650_OBSERVER=y`; the new device-tree
+resources are limited to the verified observer path.
+
+The phone again starts Android without a host display-release command.
+API 37, kernel 6.18.32, enforcing and boot completion are verified in boot
+`b2e749b6-16da-400e-885a-584fd23dda19`. Same-boot ADB passes 194.906 seconds
+with a temporary 30-minute screen timeout. This is an awake-only result:
+Android still reports `mIsPowered=false`, `mStayOn=false` and `mPlugType=0`.
+Setting stay-awake-while-plugged-in alone would not prevent this timeout.
+Trial 105's sleep/USB failure remains unresolved.
+
+The MP2650 observer binds at SE5 `0x994000`, address `0x5c` (`1-005c`).
+It reads the whitelist at probe uptime 7.359 seconds and again before Android
+at 43.76 seconds. All 13 configuration/status bytes match between those two
+snapshots; ADC bytes change but their freshness is not qualified. The observer
+performs no charger-configuration writes. Direct Android sysfs access is denied
+under enforcing; this failure is retained without weakening policy, and the
+pre-Android snapshot is retrieved from the saved display log.
+
+The inherited state has charge enabled, input power good and fast-charge phase,
+with the I2C watchdog disabled, termination and safety timer enabled, and the
+NTC comparator disabled. This differs from the F.20 reference. The test does
+not establish whether boot firmware, OTP or an earlier reset selected that
+state, and does not demonstrate a watchdog timeout or reset.
+
+Three BQ28Z610 samples report **+294 mA into the battery**, 7.826–7.827 V pack
+voltage and 35.5–35.7 C. The signed upstream gauge implementation defines
+positive current as charging. GSI capacity advances from 33% to 34%.
+Android still reports `USB powered: false`. These readings establish actual
+charging during this bounded run, not project-owned charging control,
+long-term charging, fast charge or depleted-battery boot acceptance.
+
+After capture, guarded rollback and the waiting 9008 runner restore F.20.
+Boot completion and both LP metadata slots pass in new F.20 boot
+`08728f1b-7b4a-4d50-aecb-e0b8098935fb`. The final battery read reports 35%,
+USB power, Charging and 37.6 C. Recovery reuses the sole original backup and
+verifies write acknowledgements, boot and metadata; full original partition
+readback is not repeated. The phone remains in F.20 for charging.
+
+The next charging work is to expose measured input-online status to Android
+and implement a bounded charging policy with validated temperature, input
+current, termination and watchdog handling. Preserve DA9313/OTG/VOOC ownership.
+Fix suspend/USB recovery as a separate open failure; extending the screen timeout
+is only a diagnostic aid. [Machine-readable trial record](../build/device/m3-charger-106-2026-11-30.json).
+
 ## F.20 charging reference
 
 Read-only capture remains in the same restored F.20 boot. Capacity advances
@@ -76,7 +126,7 @@ Actual bound devices and DT paths:
 
 | Component | F.20 evidence | Current 6.18 state |
 | --- | --- | --- |
-| MP2650 | `6-005c`, SE5 at `0x994000`, `oplus,mp2650-charger` | Not bound |
+| MP2650 | `6-005c`, SE5 at `0x994000`, `oplus,mp2650-charger` | Read-only observer binds and reads registers in trial 106; control not implemented |
 | DA9313 divider | `9-0068`, SE16 at `0x888000` | Not bound |
 | BQ28Z610 gauge | `9-0055`, OEM bq27541 driver; DT has `qcom,batt_bq28z610` | Accepted upstream measurement-only driver |
 | VOOC controller | `9-0026`, `stm8s-fastcg` driver; actual IC revision not read | Not bound |
@@ -96,9 +146,9 @@ The community [SMB5 v4 proposal](https://lists.openwall.net/linux-kernel/2026/08
 is useful for PM8150B register/Type-C boundaries. Its single-cell validation
 on another handset does not cover this board's MP2650 dual-cell path.
 
-Next charging work: establish SE5 access and read the external charger's
-actual state, preserve DA9313/OTG/VOOC ownership, then port normal USB charging
-with measured pack/current/temperature feedback and watchdog handling.
+Trial 106 establishes SE5 access and reads the external charger's actual state.
+Next, port normal USB charging with measured pack/current/temperature feedback
+and watchdog handling while preserving DA9313/OTG/VOOC ownership.
 Gauge visibility alone must never be recorded as a working charger.
 
 The captured live DT confirms `qcom,vbatt_num=2`. A new opt-in
@@ -113,14 +163,14 @@ the 0x14 fault latch, and provides a read-only snapshot. It performs no
 charger writes, reset, watchdog kick, ADC setup, OTG/VOOC/divider operation
 and does not register a power supply. ADC freshness remains unqualified.
 The corrected kernel build (Actions run 46427645495, source 7b3467d)
-passes. Physical access remains pending; this is preparation for charging
-control, not a working GSI charger.
+passes and physical read-only access is verified in trial 106. Charging control
+remains unimplemented.
 
 The first observer build (Actions run 46423142776) failed before producing
 a kernel: the pinned 6.18 headers provide `devm_device_add_group`, not the
 plural helper used initially. The observer now registers its single read-only
 attribute group through the supported API. This failed build was never flashed;
-the phone remains in restored F.20 while the corrected build is validated.
+only the corrected kernel was used for trial 106.
 
 The pinned [Oplus implementation](https://github.com/SM8250-Common/android_kernel_realme_sm8250/blob/b76eb6c93add8152b1aa873da0d8d7f495cccab0/drivers/power/oplus/charger_ic/oplus_mp2650.c)
 matches the F.20 dump layout, including a word read at 0x1c and the named

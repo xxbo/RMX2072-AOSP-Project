@@ -66,13 +66,20 @@ and failed-boot recovery; 28 focused host checks pass. Trial105 reaches
 authenticated GSI ADB and boot completion without a host display-release
 command, but fails stability after automatic screen sleep and USB disconnects.
 F.20 was restored and verified; autonomous startup is observed, suspend/USB
-stability remains open. The opt-in read-only MP2650 observer is in CI, with
-effective device-tree checks passed and physical access still untested.
-F.20 live topology confirms MP2650/DA9313/VOOC alongside SMB5 and the gauge;
-GSI currently has only the gauge. The user explicitly changed the minimum
-trial capacity to 15%, used consistently for F.20/GSI entry. Keep the same
-kernel/GSI/vendor/test seeds for startup validation and restore F.20 for
-charging until the GSI charger is qualified. No repeated cold-start tests.
+stability remains open. Trial106 binds the read-only MP2650 observer and reads
+its inherited charging state without charger-configuration writes. Three gauge
+samples show +294 mA charging current and GSI capacity advances from 33% to 34%,
+but Android still reports USB power absent. Awake ADB passes 194.906 seconds
+with a temporary longer screen timeout; this does not fix suspend or qualify
+charging control. F.20 is restored after capture: boot/LP checks pass and the
+final battery read reports 35%, USB power and Charging. Next: measured USB input
+status, bounded charging policy and
+the separate suspend/USB failure. F.20 live topology confirms MP2650/DA9313/VOOC
+alongside SMB5 and the gauge; GSI has the gauge and read-only MP2650 observer.
+The user explicitly changed the minimum trial capacity to 15%, used consistently
+for F.20/GSI entry. Preserve the accepted kernel patches, GSI/vendor/test seeds
+and use F.20 for charging until the GSI charger is qualified. No repeated
+cold-start tests.
 [Startup and charging work](docs/M3_BOOT_CHARGING_2026-11-30.md).
 
 November 30 recovery: live trial104 diagnostics prove the logo stall is the

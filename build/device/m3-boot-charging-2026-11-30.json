@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
   "goal": "Autonomous staged startup, then real board charging, then Wi-Fi",
-  "result": "AUTONOMOUS_GSI_HANDOFF_OBSERVED_USB_SLEEP_STABILITY_FAILED_F20_RESTORED",
+  "result": "AUTONOMOUS_GSI_AND_MP2650_OBSERVATION_PASSED_USB_SLEEP_AND_CHARGING_CONTROL_OPEN",
   "host_tests": {
     "count": 28,
     "pass": true,
@@ -36,7 +36,7 @@
   },
   "raw_path": "checks/charging-2026-11-30/f20",
   "observed_f20_capacity_percent": 19,
-  "gsi_charging": "NOT IMPLEMENTED; gauge-only",
+  "gsi_charging": "Trial106 observes positive gauge current and read-only MP2650 state; project charging control not implemented; Android USB online false",
   "no_stock_image_copies": true,
   "stock_partition_reread": false,
   "trial105": {
@@ -140,9 +140,43 @@
       "flashed": false
     },
     "effective_dt_checks_passed": true,
-    "handset_test": "NOT RUN",
+    "handset_test": "PASS: trial106 read-only probe and pre-Android register snapshots",
     "charging_control": false,
     "artifact_id": 15384129690,
     "artifact_archive_digest": "sha256:bf7a08c87d5baafb5e152ea135bb28cae61b692f752ce9d4fd0317ac714c8019"
+  },
+  "trial106": {
+    "report": "m3-charger-106-2026-11-30.json",
+    "boot_id": "b2e749b6-16da-400e-885a-584fd23dda19",
+    "autonomous_display_start": true,
+    "read_only_charger_access": true,
+    "gauge_current_uA": [
+      294000,
+      294000,
+      294000
+    ],
+    "capacity_percent": [
+      33,
+      34
+    ],
+    "android_usb_powered": false,
+    "project_charging_control": false,
+    "charging_acceptance": false,
+    "awake_adb_stability_seconds": 194.906,
+    "temporary_screen_off_timeout_ms": 1800000,
+    "suspend_wake_fixed": false,
+    "recovery": {
+      "status": "PASS",
+      "boot_id": "08728f1b-7b4a-4d50-aecb-e0b8098935fb",
+      "firmware": "RMX2072_11_F.20",
+      "sys_boot_completed": 1,
+      "lp_slots": [
+        0,
+        1
+      ],
+      "full_stock_partition_readback": false,
+      "capacity_percent": 35,
+      "usb_powered": true
+    }
   }
 }
