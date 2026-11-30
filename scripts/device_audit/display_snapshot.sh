@@ -59,7 +59,15 @@ dmesg | grep -iE 'drm|dpu|dsi|mdss|display|rm19795|dispcc|refgen|pinctrl|rpmhpd|
 # after enforcing restricts kernel logs and raw sysfs discovery.
 if [ -d /sys/bus/i2c/drivers/rmx2072-mp2650-observer ]; then
     echo "M3CHARGER snapshot=pre-android boot_id=$(cat /proc/sys/kernel/random/boot_id) uptime=$(cut -d ' ' -f 1 /proc/uptime)"
-    dmesg | grep 'M3CHARGER' || true
+    # Keep failed/deferred probe evidence too, even if no client binds.
+    dmesg | grep -iE 'M3CHARGER|mp2650|994000|9c0000|1700000' || true
+    for p in /sys/bus/platform/devices/994000.i2c /sys/bus/platform/devices/9c0000.geniqup /sys/bus/platform/devices/1700000.interconnect; do
+        [ -d "$p" ] || continue
+        echo "M3CHARGER provider=$p driver=$(readlink "$p/driver")"
+        for f in power/runtime_status power/control; do
+            [ ! -r "$p/$f" ] || { echo "M3CHARGER field=$f"; cat "$p/$f"; }
+        done
+    done
     for p in /sys/bus/i2c/drivers/rmx2072-mp2650-observer/*-005c; do
         [ -L "$p" ] || continue
         echo "M3CHARGER device=$(readlink -f "$p")"
