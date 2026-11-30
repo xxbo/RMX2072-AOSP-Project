@@ -1,0 +1,2 @@
+# Read-only MP2650 diagnostics. Does not register a charging power supply.
+CONFIG_RMX2072_MP2650_OBSERVER=y

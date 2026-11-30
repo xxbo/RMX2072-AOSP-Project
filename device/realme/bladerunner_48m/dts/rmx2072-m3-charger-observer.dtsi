@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Board 20607 SE5/MP2650: read inherited registers, without charger writes.
+// GPIO/IRQ/clock wiring: official 24a15224; native QUP0 SID/ICC: ACK ecdaacc9.
+&m3_tlmm {
+    gpio-reserved-ranges = <0 12>, <14 6>, <22 14>, <40 8>, <50 16>, <67 8>, <76 3>, <82 99>;
+    m3_charger_i2c: charger-i2c-state {
+        pins = "gpio12", "gpio13";
+        function = "qup5";
+        drive-strength = <2>;
+        bias-disable;
+    };
+};
+&qupv3_se5_i2c { compatible = "realme,rmx2072-parked-i2c"; };
+&qupv3_0 { compatible = "realme,rmx2072-parked-qup"; };
+
+#ifdef RMX2072_M3_STAGED
+&{/soc/display-fabric-lab} {
+#else
+&{/soc} {
+#endif
+    m3_charger_a2: interconnect@1700000 {
+        compatible = "qcom,sm8250-aggre2-noc";
+        reg = <0x01700000 0x33000>;
+        #interconnect-cells = <2>;
+        qcom,bcm-voters = <&diag_ufs_bcm>;
+    };
+    m3_qup0: geniqup@9c0000 {
+        compatible = "qcom,geni-se-qup";
+        reg = <0x009c0000 0x6000>;
+        clocks = <&diag_gcc GCC_QUPV3_WRAP_0_M_AHB_CLK>,
+                 <&diag_gcc GCC_QUPV3_WRAP_0_S_AHB_CLK>;
+        clock-names = "m-ahb", "s-ahb";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        ranges;
+        iommus = <&apps_smmu 0x5a3 0>;
+        m3_i2c5: i2c@994000 {
+            compatible = "qcom,geni-i2c";
+            reg = <0x00994000 0x4000>;
+            clocks = <&diag_gcc GCC_QUPV3_WRAP0_S5_CLK>;
+            clock-names = "se";
+            interrupt-parent = <&intc>;
+            interrupts = <GIC_SPI 606 IRQ_TYPE_LEVEL_HIGH>;
+            pinctrl-names = "default";
+            pinctrl-0 = <&m3_charger_i2c>;
+            power-domains = <&m3_rpmhpd RPMHPD_CX>;
+            interconnects = <&m3_qup_virt MASTER_QUP_CORE_0 0 &m3_qup_virt SLAVE_QUP_CORE_0 0>,
+                            <&diag_ufs_gem MASTER_AMPSS_M0 0 &diag_ufs_cnoc SLAVE_QUP_0 0>,
+                            <&m3_charger_a2 MASTER_QUP_0 0 &diag_ufs_mc SLAVE_EBI_CH0 0>;
+            interconnect-names = "qup-core", "qup-config", "qup-memory";
+            // Slow read-only PIO transactions; F.20 uses up to 400 kHz.
+            clock-frequency = <100000>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+            charger@5c {
+                compatible = "realme,rmx2072-mp2650-observer";
+                reg = <0x5c>;
+            };
+        };
+    };
+};

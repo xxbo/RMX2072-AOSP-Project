@@ -32,7 +32,10 @@ def main():
     p.add_argument('--wifi-firmware', type=Path, help='Verified QCA6390 boot firmware directory, without board data')
     p.add_argument('--wifi-board-file', type=Path, help='Exact retained same-handset F.20 board ELF')
     p.add_argument('--panel-refresh', type=int, choices=(60, 90), default=60)
+    p.add_argument('--charger-observer', action='store_true', help='Read MP2650 inherited state without programming the charger')
     a = p.parse_args()
+    if a.charger_observer and not a.wifi:
+        p.error('--charger-observer requires the accepted full --wifi profile')
     if a.display_autostart and not a.display_staged:
         p.error('--display-autostart requires --display-staged')
     if a.wifi_board_file and not a.wifi_firmware:
@@ -86,6 +89,8 @@ def main():
         raise ValueError('Install the checked native performance kernel first')
     if a.wifi and not kernel.get('wifi'):
         raise ValueError('Install the checked native WLAN kernel first')
+    if a.charger_observer and not kernel.get('charger_observer'):
+        raise ValueError('Install the verified read-only MP2650 observer kernel first')
     previous = json.loads((current / 'usb-build.json').read_text())
     if sha(current / 'rmx-m1-guard') != previous['guard'] or sha(current / 'vendor-signed.img') != previous['vendor_signed']:
         raise ValueError('M2 must retain the accepted vendor/guard')
@@ -105,7 +110,8 @@ def main():
         *(['--input-devices'] if a.input_devices else []),
         *(['--battery-gauge'] if a.battery_gauge else []),
         *(['--performance'] if a.performance else []),
-        *(['--wifi'] if a.wifi else []))
+        *(['--wifi'] if a.wifi else []),
+        *(['--charger-observer'] if a.charger_observer else []))
     if a.display:
         if not kernel.get('display'):
             raise ValueError('Install the checked DRM/panel kernel before packaging M3')
@@ -146,7 +152,7 @@ def main():
                   display=a.display,
                   display_autostart=a.display_autostart,
                   display_staged=a.display_staged, input_devices=a.input_devices, battery_gauge=a.battery_gauge,
-                  performance=a.performance, wifi=a.wifi, panel_refresh=a.panel_refresh,
+                  performance=a.performance, wifi=a.wifi, charger_observer=a.charger_observer, panel_refresh=a.panel_refresh,
                   single_dsc_test=a.single_dsc_test,
                   solid_fill_test=a.solid_fill_test,
                   panel_readback_test=a.panel_readback_test,

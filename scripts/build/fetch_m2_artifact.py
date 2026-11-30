@@ -37,7 +37,10 @@ def main():
     p.add_argument('--battery-gauge', action='store_true', help='Require the pinned BQ28Z610 driver without NVM updates')
     p.add_argument('--performance', action='store_true', help='Require the native CPUfreq/TSENS performance fragment')
     p.add_argument('--wifi', action='store_true', help='Require the native QCA6390 driver and power-sequencing fragment')
+    p.add_argument('--charger-observer', action='store_true', help='Read MP2650 inherited state without programming the charger')
     a = p.parse_args()
+    if a.charger_observer and not a.wifi:
+        p.error('--charger-observer requires the accepted full --wifi profile')
     if a.wifi and not (a.performance and a.battery_gauge):
         p.error('--wifi requires --performance and --battery-gauge')
     if a.display and a.kind != 'kernel':
@@ -273,6 +276,8 @@ def main():
     if a.input_devices:
         patches['touch-source.sha256'] = 'input/goodix_gtx8.c'
         patches['touch-header.sha256'] = 'input/goodix_gtx8.h'
+    if a.charger_observer:
+        patches['charger-observer-source.sha256'] = 'power/mp2650-observer.c'
     wanted = set(patches) | {'Image.gz', 'sm8250_bootstrap_dot_config', 'kernel.release',
                              'SHA256SUMS', 'build-metadata.txt', 'resolved-manifest.xml'}
     if a.display:
@@ -343,6 +348,8 @@ def main():
         if (any('CONFIG_' + k + '=y' not in config for k in ('BATTERY_BQ27XXX', 'BATTERY_BQ27XXX_I2C'))
                 or '# CONFIG_BATTERY_BQ27XXX_DT_UPDATES_NVM is not set' not in config):
             raise ValueError('Gauge driver missing or nonvolatile writes enabled')
+    if a.charger_observer and 'CONFIG_RMX2072_MP2650_OBSERVER=y' not in config:
+        raise ValueError('Read-only MP2650 observer is not built in')
     output = work / 'current/kernel'
     if a.performance:
         fragment = subprocess.check_output(['git', '-C', repo, 'show', a.commit +
@@ -375,7 +382,7 @@ def main():
     old = output / 'pon-power-patch.sha256'
     if old.is_file():
         old.unlink()
-    provenance.update(installing=False, source_pon=True, display=a.display, input_devices=a.input_devices, battery_gauge=a.battery_gauge, performance=a.performance, wifi=a.wifi, source_digests_verified=True,
+    provenance.update(installing=False, source_pon=True, display=a.display, input_devices=a.input_devices, battery_gauge=a.battery_gauge, performance=a.performance, wifi=a.wifi, charger_observer=a.charger_observer, source_digests_verified=True,
                       dist_digests_verified=True, image_sha256=digest(raw),
                       selected_member_sha256={n: digest(d) for n, d in files.items()})
     (output / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')

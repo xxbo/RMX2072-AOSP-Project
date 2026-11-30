@@ -113,6 +113,15 @@ def main():
             raise ValueError('Gauge source or configuration differs')
         if '# CONFIG_BATTERY_BQ27XXX_DT_UPDATES_NVM is not set' not in config:
             raise ValueError('Gauge nonvolatile updates must stay disabled')
+    if dt.get('charger_observer'):
+        manifest = kernel_dir / 'charger-observer-source.sha256'
+        observer = repo / 'device/realme/bladerunner_48m/power/mp2650-observer.c'
+        if (not kernel.get('charger_observer') or not manifest.is_file() or
+                'CONFIG_RMX2072_MP2650_OBSERVER=y' not in config or
+                manifest.read_text().split()[0] != sha(observer.read_bytes())):
+            raise ValueError('Observer DT requires matching source-verified kernel')
+        from check_m3_charger_observer import check_m3_charger_observer
+        check_m3_charger_observer((source / 'effective.dtb').read_bytes(), dt.get('display_staged', False))
     if dt.get('input_devices'):
         if 'CONFIG_TOUCHSCREEN_GOODIX_GTX8=y' not in config or not kernel.get('input_devices'):
             raise ValueError('Input DT requires the verified GTX8 kernel artifact')
@@ -279,6 +288,7 @@ def main():
     record['panel_refresh'] = a.panel_refresh
     record['performance'] = dt.get('performance', False)
     record['wifi'] = dt.get('wifi', False)
+    record['charger_observer'] = dt.get('charger_observer', False)
     record['scratch_framework_start'] = bool(provenance.get('scratch_volumes'))
     (output / 'control.json').write_text(json.dumps(record, indent=2) + '\n')
     print(json.dumps({k: record[k] for k in ('boot_sha256', 'dtbo_sha256', 'kernel_sha256')}))

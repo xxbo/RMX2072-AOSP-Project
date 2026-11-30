@@ -109,6 +109,20 @@ if [[ "${RMX2072_BATTERY:-0}" == 1 ]]; then
   sha256sum "$WORKSPACE/common/drivers/power/supply/bq27xxx_battery.c" \
     "$WORKSPACE/common/drivers/power/supply/bq27xxx_battery_i2c.c" > "$ARTIFACT_DIR/battery-source.sha256"
 fi
+if [[ "${RMX2072_CHARGER_OBSERVER:-0}" == 1 ]]; then
+  test "${RMX2072_BATTERY:-0}" == 1
+  OBSERVER="$ROOT_DIR/device/realme/bladerunner_48m/power/mp2650-observer.c"
+  cp "$OBSERVER" "$WORKSPACE/common/drivers/power/supply/mp2650-observer.c"
+  cat >> "$WORKSPACE/common/drivers/power/supply/Kconfig" <<'EOF'
+
+config RMX2072_MP2650_OBSERVER
+	tristate "RMX2072 MP2650 read-only observer"
+	depends on I2C && OF
+EOF
+  printf '\nobj-$(CONFIG_RMX2072_MP2650_OBSERVER) += mp2650-observer.o\n' >> "$WORKSPACE/common/drivers/power/supply/Makefile"
+  sha256sum "$OBSERVER" > "$ARTIFACT_DIR/charger-observer-source.sha256"
+  cat "$ROOT_DIR/device/realme/bladerunner_48m/bootstrap/sm8250_charger_observer.fragment" >> "$WORKSPACE/rmx2072/bootstrap/sm8250_defconfig"
+fi
 if [[ "${RMX2072_PERFORMANCE:-0}" == 1 ]]; then
   test "${RMX2072_DISPLAY:-0}" == 1
   cat "$ROOT_DIR/device/realme/bladerunner_48m/bootstrap/sm8250_performance.fragment" >> "$WORKSPACE/rmx2072/bootstrap/sm8250_defconfig"
@@ -175,6 +189,11 @@ if [[ "${RMX2072_BATTERY:-0}" == 1 ]]; then
     --config "$ARTIFACT_DIR/dist/sm8250_bootstrap_dot_config" \
     --fragment "$ROOT_DIR/device/realme/bladerunner_48m/bootstrap/sm8250_battery.fragment"
   grep -Fx '# CONFIG_BATTERY_BQ27XXX_DT_UPDATES_NVM is not set' "$ARTIFACT_DIR/dist/sm8250_bootstrap_dot_config"
+fi
+if [[ "${RMX2072_CHARGER_OBSERVER:-0}" == 1 ]]; then
+  python3 "$ROOT_DIR/scripts/build/check_config_fragment.py" \
+    --config "$ARTIFACT_DIR/dist/sm8250_bootstrap_dot_config" \
+    --fragment "$ROOT_DIR/device/realme/bladerunner_48m/bootstrap/sm8250_charger_observer.fragment"
 fi
 if [[ "${RMX2072_PERFORMANCE:-0}" == 1 ]]; then
   python3 "$ROOT_DIR/scripts/build/check_config_fragment.py" \

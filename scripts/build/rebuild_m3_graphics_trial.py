@@ -41,6 +41,11 @@ def retained_wifi_flags(prior, firmware, board_file=None):
             raise ValueError('Wi-Fi firmware requires an existing WLAN profile')
         return []
     flags = ['--wifi']
+    observer = prior.get('charger_observer', False)
+    if not isinstance(observer, bool):
+        raise ValueError('Invalid prior charger observer option')
+    if observer:
+        flags.append('--charger-observer')
     if previous:
         if firmware is None:
             raise ValueError('Provide --wifi-firmware to retain the existing boot firmware')

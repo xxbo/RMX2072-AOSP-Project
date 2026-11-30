@@ -64,7 +64,10 @@ def main():
     p.add_argument('--battery-gauge', action='store_true', help='Include the external BQ28Z610 measurement path')
     p.add_argument('--performance', action='store_true', help='Include native CPUfreq, TSENS and Adreno resources')
     p.add_argument('--wifi', action='store_true', help='Include native PCIe0 and board QCA6390 power sequencing')
+    p.add_argument('--charger-observer', action='store_true', help='Read MP2650 inherited state without programming the charger')
     a = p.parse_args()
+    if a.charger_observer and not a.wifi:
+        p.error('--charger-observer requires the accepted full --wifi profile')
     if a.wifi and not (a.performance and a.battery_gauge):
         p.error('--wifi requires the accepted performance and battery profiles')
     if a.input_devices and not a.display:
@@ -157,6 +160,7 @@ def main():
                *(['-DRMX2072_M3_BATTERY=1'] if a.battery_gauge else []),
                *(['-DRMX2072_M3_PERFORMANCE=1'] if a.performance else []),
                *(['-DRMX2072_M3_WIFI=1'] if a.wifi else []),
+               *(['-DRMX2072_M3_CHARGER_OBSERVER=1'] if a.charger_observer else []),
                str(project / (name + '.dts'))]
         with expanded.open('wb') as out:
             subprocess.run(cmd, stdout=out, check=True)
@@ -194,13 +198,16 @@ def main():
         checks['input'] = check_m3_input(effective, staged=a.display_staged)
     if a.display:
         from check_m3_display import check_m3_display
-        checks['display'] = check_m3_display(effective, staged=a.display_staged, input_devices=a.input_devices, battery_gauge=a.battery_gauge, performance=a.performance, wifi=a.wifi)
+        checks['display'] = check_m3_display(effective, staged=a.display_staged, input_devices=a.input_devices, battery_gauge=a.battery_gauge, performance=a.performance, wifi=a.wifi, charger_observer=a.charger_observer)
     if a.wifi:
         from check_m3_wifi import check_m3_wifi
         checks['wifi'] = check_m3_wifi(effective, staged=a.display_staged)
     if a.battery_gauge:
         from check_m3_battery import check_m3_battery
         checks['battery'] = check_m3_battery(effective, staged=a.display_staged)
+    if a.charger_observer:
+        from check_m3_charger_observer import check_m3_charger_observer
+        checks['charger_observer'] = check_m3_charger_observer(effective, staged=a.display_staged)
     checks['m1_resource_reference'] = check_m2_resources(effective, display=a.display)
     expected = json.loads((repo / 'build/device/stock-dt-selection.json').read_text())
     for data, entry in ((final, expected['boot']['selected']), (overlay, expected['dtbo']['selected'])):
@@ -237,6 +244,7 @@ def main():
     report['display_staged'] = a.display_staged
     report['performance'] = a.performance
     report['wifi'] = a.wifi
+    report['charger_observer'] = a.charger_observer
     (output / 'source.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report['outputs'], indent=2))
 

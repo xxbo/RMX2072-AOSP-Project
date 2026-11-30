@@ -46,6 +46,10 @@
 #ifdef RMX2072_M3_BATTERY
 &qupv3_se16_i2c { status = "disabled"; };
 &qupv3_2 { status = "disabled"; };
+#ifdef RMX2072_M3_CHARGER_OBSERVER
+&qupv3_se5_i2c { status = "disabled"; };
+&qupv3_0 { status = "disabled"; };
+#endif
 #endif
 
 // The legacy provider never matched the native driver, leaving gpio-keys

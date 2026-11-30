@@ -61,5 +61,19 @@ actual state, preserve DA9313/OTG/VOOC ownership, then port normal USB charging
 with measured pack/current/temperature feedback and watchdog handling.
 Gauge visibility alone must never be recorded as a working charger.
 
+The captured live DT confirms `qcom,vbatt_num=2`. A new opt-in
+`--charger-observer` profile adds native SE5 and only the MP2650 at 0x5c.
+QUP0 uses the ACK SID 0x5a3 and aggre2 NoC; GPIO12/13 are the only additional
+unreserved pads. The applied board overlay explicitly parks the old SE5 and
+QUP0 providers. The completed effective-DT checks cover pins, clocks, IRQ,
+power/ICC providers, SID and absence of extra bus devices.
+
+The observer reads a whitelist of configuration/status/ADC bytes, excludes
+the 0x14 fault latch, and provides a read-only snapshot. It performs no
+charger writes, reset, watchdog kick, ADC setup, OTG/VOOC/divider operation
+and does not register a power supply. ADC freshness remains unqualified.
+Kernel compilation and physical access are pending; this is preparation
+for charging control, not a working GSI charger.
+
 Wi-Fi address initialization/scan/connection remains deferred until these
 startup and charging tasks have their own device evidence.
