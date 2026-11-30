@@ -15,8 +15,29 @@ serial console. A failed/pending/unreadable journal still enters recovery.
 The historical host-gated mode remains available for deliberate experiments.
 Ramdisk, boot provenance and trial runner now distinguish the two modes;
 the autonomous observer never sends a display-release command. A vendor-only
-rebuild must retain the selected startup policy. Device acceptance is pending
-on the new candidate; shell fixtures alone are not a handset pass.
+rebuild must retain the selected startup policy.
+
+Trial 105 reached authenticated API 37 ADB without a host display release.
+The first-stage witness reports `display_autostart=1`, the source boot
+components validate and the same boot later reports `sys.boot_completed=1`
+at uptime 294 seconds. The kernel, trees, GSI, vendor and test seeds match
+trial 104 exactly. Only the startup marker/scripts and trial identifier differ.
+
+Full stability acceptance **failed**: Android's 121-second screen timeout
+triggered sleep, and 1.204 seconds later adbd reported its FunctionFS
+endpoint shutdown. USB repeatedly disappeared/reappeared; the later ADB
+capture still had the original boot ID. This is evidence of a suspend/USB
+problem, not evidence of a system restart or a proven root cause. The user
+observed black screen and repeated host USB sounds. A guarded rollback was
+acknowledged; 9008 subsequently returned and F.20 restoration completed.
+F.20 ADB, boot completion and both LP metadata slots passed. The original
+backup was reused without full stock partition re-reading.
+
+Before flashing, F.20 reported 20% with the 15% threshold. The late GSI
+reading was 22%, 7.726 V pack and 35.6 C, with `USB powered: false` despite
+the cable. Returned F.20 reported 22% and USB power. This is not a qualified
+GSI charging result: inherited firmware settings and gauge reporting still
+need to be separated from project-owned charging control.
 
 The user explicitly selected a 15% minimum on November 30. Both F.20 and GSI
 trial entry use the same live-reading validator and record the threshold.

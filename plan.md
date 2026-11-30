@@ -62,7 +62,12 @@ See [VTS for HALs and kernels](https://source.android.com/docs/core/tests/vts), 
 November 30 resumed work: remove the display experiment's host startup
 dependency first, implement the actual dual-cell charging path next, then
 resume Wi-Fi. The new local staged-start option preserves display ordering
-and failed-boot recovery; 28 focused host checks pass, handset proof pending.
+and failed-boot recovery; 28 focused host checks pass. Trial105 reaches
+authenticated GSI ADB and boot completion without a host display-release
+command, but fails stability after automatic screen sleep and USB disconnects.
+F.20 was restored and verified; autonomous startup is observed, suspend/USB
+stability remains open. The opt-in read-only MP2650 observer is in CI, with
+effective device-tree checks passed and physical access still untested.
 F.20 live topology confirms MP2650/DA9313/VOOC alongside SMB5 and the gauge;
 GSI currently has only the gauge. The user explicitly changed the minimum
 trial capacity to 15%, used consistently for F.20/GSI entry. Keep the same

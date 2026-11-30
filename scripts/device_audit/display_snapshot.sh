@@ -54,3 +54,20 @@ if [ -d /sys/bus/platform/devices/1c00000.pcie ]; then
 fi
 echo DISPLAY_LOG
 dmesg | grep -iE 'drm|dpu|dsi|mdss|display|rm19795|dispcc|refgen|pinctrl|rpmhpd|mmcx|smmu.*fault|adreno|gmu|gpu|cpufreq|tsens|thermal|firmware' | tail -220
+
+# Keep the new read-only charger's initial and pre-Android state available
+# after enforcing restricts kernel logs and raw sysfs discovery.
+if [ -d /sys/bus/i2c/drivers/rmx2072-mp2650-observer ]; then
+    echo "M3CHARGER snapshot=pre-android boot_id=$(cat /proc/sys/kernel/random/boot_id) uptime=$(cut -d ' ' -f 1 /proc/uptime)"
+    dmesg | grep 'M3CHARGER' || true
+    for p in /sys/bus/i2c/drivers/rmx2072-mp2650-observer/*-005c; do
+        [ -L "$p" ] || continue
+        echo "M3CHARGER device=$(readlink -f "$p")"
+        cat "$p/snapshot" || echo 'M3CHARGER snapshot_read_failed'
+    done
+    for p in /sys/class/power_supply/*; do
+        [ -r "$p/uevent" ] || continue
+        echo "M3CHARGER gauge=$p"
+        cat "$p/uevent"
+    done
+fi
