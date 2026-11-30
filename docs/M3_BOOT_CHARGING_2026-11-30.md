@@ -96,5 +96,26 @@ and does not register a power supply. ADC freshness remains unqualified.
 Kernel compilation and physical access are pending; this is preparation
 for charging control, not a working GSI charger.
 
+The pinned [Oplus implementation](https://github.com/SM8250-Common/android_kernel_realme_sm8250/blob/b76eb6c93add8152b1aa873da0d8d7f495cccab0/drivers/power/oplus/charger_ic/oplus_mp2650.c)
+matches the F.20 dump layout, including a word read at 0x1c and the named
+0x48/49/2d/30 tail. Its checked Git blob is
+`9447a11abda963f24c32d89868ff475aee6e994f`; matching log layout does not prove
+complete binary-source equivalence.
+
+Offline decoding of all 24 captured F.20 dumps finds charge enabled, OTG off,
+input power good, fast-charge state and a 40-second I2C watchdog. Hardware
+termination, safety timer and the NTC battery-temperature comparator are
+disabled in those snapshots. This does not mean the chip's separate die
+thermal shutdown is disabled. Software temperature/termination policy is
+therefore an essential part of the charging port. The raw live-DT cold and
+removed-temperature values also require the OEM parser's explicit negation;
+they cannot be copied as positive thresholds.
+
+The decoder uses the [MPS Rev 1.0 register tables](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP2650GV/):
+ACOK at REG13 bit1 is high for input power good, contrary to the inverted
+labels in the old official header. It preserves the ADC raw word without
+claiming a fresh voltage/current reading. Three decoder tests cover polarity,
+incomplete/duplicate input, and OEM word-read register alignment.
+
 Wi-Fi address initialization/scan/connection remains deferred until these
 startup and charging tasks have their own device evidence.
