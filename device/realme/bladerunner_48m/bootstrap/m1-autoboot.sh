@@ -1,5 +1,7 @@
 #!/bin/busybox sh
-# Autonomous engineering boot. No cable, host time or writable UFS is required.
+# Autonomous UFS boot, except explicitly host-gated display experiments below.
+# Display staging and host permission are separate: normal staged boots start
+# locally; the explicit diagnostic variant still waits for a host signal.
 set -eu
 export PATH=/bin:/sbin
 /bin/busybox --install -s /bin
@@ -19,7 +21,17 @@ mark() { printf 'RMX-M1-AUTO boot=%s state=%s\n' "$boot" "$1" > /dev/pmsg0; }
 # attempt must enter recovery rather than repeatedly start the same Android.
 previous=$(/bin/first-stage-witness autoboot-state /sys/fs/pstore/pmsg-ramoops-0) || previous=unreadable
 printf 'M1AUTO boot=%s previous=%s\n' "$boot" "$previous" > /dev/kmsg
-if [ "$previous" != none ] && [ "${previous##*state=}" != retained ]; then
+# A staged display experiment is explicitly started by the host after image
+# readback, even if the previous RAM journal is damaged. It never starts
+# Android by itself. Preserve the journal decision rather than treating it as
+# retained. The outer 180-second supervisor still bounds an absent host.
+if [ -f /m3-display-staged ] && [ ! -f /m3-display-autostart ]; then
+    printf '%s\n' "$boot" > /run/m3-display-gate-ready
+    printf '%s\n' "$previous" > /run/m3-display-previous-guard
+    /bin/busybox sh /diag-init.sh < /dev/null > /dev/kmsg 2>&1 &
+    while [ ! -f /run/m3-display-start ]; do sleep 1; done
+    [ "$(cat /run/m3-display-start)" = "$boot" ]
+elif [ "$previous" != none ] && [ "${previous##*state=}" != retained ]; then
     mark recovery
     # Allow the host to retrieve the failed boot's pstore. Without a host the
     # same image enters EDL on its own after this bounded capture window.
@@ -33,8 +45,18 @@ if [ "$previous" != none ] && [ "${previous##*state=}" != retained ]; then
     sleep 60
     exec /bin/reboot-edl edl
 fi
+# Keep the same pins -> fabric -> core ordering without opening a USB console.
+# This comes after the previous-boot guard: autostart must not bypass recovery.
+if [ -f /m3-display-autostart ]; then
+    [ -f /m3-display-staged ]
+    printf '%s\n' "$boot" > /run/m3-display-start
+fi
 mark attempt
-printf 'M1EVENT autonomous=1\nM1EVENT boot_id=%s\n' "$boot" > /run/m1-autoboot.events
+autonomous=1
+if [ -f /m3-display-staged ] && [ ! -f /m3-display-autostart ]; then autonomous=0; fi
+printf 'M1EVENT autonomous=%s\nM1EVENT boot_id=%s\n' "$autonomous" "$boot" > /run/m1-autoboot.events
+[ ! -f /m3-display-staged ] || printf 'M1EVENT display_staged=1\n' >> /run/m1-autoboot.events
+[ ! -f /m3-display-autostart ] || printf 'M1EVENT display_autostart=1\n' >> /run/m1-autoboot.events
 printf 'M1EVENT previous_guard=%s\n' "$previous" >> /run/m1-autoboot.events
 printf 'M1EVENT boot_usb_state=%s\n' "$(cat /sys/class/udc/*/state 2>/dev/null || echo unavailable)" >> /run/m1-autoboot.events
 # A real RTC is not yet available. Do not supply invented UTC to the optional

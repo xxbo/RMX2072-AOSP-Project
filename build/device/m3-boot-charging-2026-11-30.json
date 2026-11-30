@@ -1,0 +1,182 @@
+{
+  "date": "2026-11-30",
+  "goal": "Autonomous staged startup, then real board charging, then Wi-Fi",
+  "result": "AUTONOMOUS_GSI_AND_MP2650_OBSERVATION_PASSED_USB_SLEEP_AND_CHARGING_CONTROL_OPEN",
+  "host_tests": {
+    "count": 28,
+    "pass": true,
+    "suites": [
+      "test_display_autostart.py",
+      "test_m3_display_gate.py",
+      "test_m3_framework_boot.py",
+      "test_m3_solid_cleanup.py",
+      "test_power_ready.py",
+      "test_wifi_firmware.py"
+    ]
+  },
+  "minimum_trial_capacity_percent": 15,
+  "minimum_requested_by_user": true,
+  "f20_capture": {
+    "utc": "2026-11-30T12:32:38.976239+00:00",
+    "boot_id": "154513cd-827c-4867-8abc-9bc77f3d9ddc",
+    "firmware": "RMX2072_11.F.20_3200_202401191645",
+    "kernel": "4.19.157-perf+",
+    "same_boot": true,
+    "device_writes": false,
+    "scope": "read-only driver, DT and power_supply evidence; no bus or register probes",
+    "files": {
+      "identity-before.txt": "67b26ffa3705af26cea03f5ad37467f2b1dd7a888eac52da0a61e1dfd3eb06c4",
+      "topology.txt": "4ee7e200e6393d91a38c05ac050fb574db86ac740378978502da91014837fb74",
+      "board-properties.txt": "ee207f120d3acf5175c4f1fa7dc710197c1a0d1399eb9243921fa66727df0344",
+      "battery.txt": "4b3b3356f5b74c6a37ecbc3f078b14e7ee82881014453d1a64ba4deaee8f294e",
+      "charger-log.txt": "366949a655af0e6926a2173edca352f5a1cf2988c83f2554ba06fcd933d6113f",
+      "power-gpio.txt": "79574cb3df33d52a5c4dd8589dff426bd0298ff76785b3f029d411fe9b00b056",
+      "identity-after.txt": "67b26ffa3705af26cea03f5ad37467f2b1dd7a888eac52da0a61e1dfd3eb06c4"
+    }
+  },
+  "raw_path": "checks/charging-2026-11-30/f20",
+  "observed_f20_capacity_percent": 19,
+  "gsi_charging": "Trial106 observes positive gauge current and read-only MP2650 state; project charging control not implemented; Android USB online false",
+  "no_stock_image_copies": true,
+  "stock_partition_reread": false,
+  "trial105": {
+    "source_commit": "54ed53a",
+    "preflight": {
+      "trial": "ufs-host-g3-gsi17-firststage-ufs-105",
+      "checks": {
+        "same_kernel": true,
+        "same_vendor": true,
+        "same_container_manifest": true,
+        "same_scratch": true,
+        "same_device_tree_outputs": true,
+        "same_dtbo": true,
+        "same_cmdline": true,
+        "same_guard_witness": true,
+        "autostart": true,
+        "boot_hash": true,
+        "bounded_ramdisk_delta": true,
+        "same_display_peripherals": true
+      },
+      "changed_ramdisk_members": [
+        "bin/display-bind",
+        "m1-autoboot.sh",
+        "m3-display-autostart",
+        "trial-id"
+      ],
+      "removed_ramdisk_members": [],
+      "boot_sha256": "68c9be60d050aa09f95db51bf6d89f5c601f8a08e742b7cdc2f30c60f25d751d",
+      "minimum_capacity_percent": 15,
+      "handset": "NOT RUN"
+    },
+    "battery_before": {
+      "capacity_percent": 20,
+      "minimum_percent": 15,
+      "boot_id": "154513cd-827c-4867-8abc-9bc77f3d9ddc",
+      "source": "F20 battery",
+      "utc": "2026-11-30T12:40:34.819966+00:00"
+    },
+    "boot_id": "73463f6b-540e-44d5-9d38-b98799c21382",
+    "identity": [
+      "37",
+      "6.18.32-android17-5-maybe-dirty-4k",
+      "73463f6b-540e-44d5-9d38-b98799c21382",
+      "Enforcing",
+      "running",
+      "",
+      "retained",
+      "adb"
+    ],
+    "host_display_release_sent": false,
+    "sys_boot_completed_observed": true,
+    "same_boot_uptime_seconds": 294.14,
+    "stability_passed": false,
+    "screen_off_timeout_ms": 121000,
+    "sleep_to_first_usb_endpoint_failure_seconds": 1.204,
+    "sleep_causality": "temporal correlation; driver cause not yet isolated",
+    "gsi_battery": {
+      "level": 22,
+      "voltage_mV": 7726,
+      "temperature_tenths_C": 356,
+      "usb_powered": false,
+      "charging_control": false
+    },
+    "recovery": {
+      "firmware": "RMX2072_11_F.20",
+      "sys_boot_completed": 1,
+      "boot_id": "793104c7-3bb6-40b1-9291-192dc6908684",
+      "super_sha256": null,
+      "boot_sha256": null,
+      "dtbo_sha256": null,
+      "lp_slots": [
+        0,
+        1
+      ],
+      "stock_full_partition_readback": false,
+      "stock_write_acknowledged": true,
+      "expected_image_sha256": {
+        "boot": "9ae2f907fd029e88c841121f4fbeb6f3a1ae32322a6703d8d142bbba31bb93c3",
+        "dtbo": "61d9b3ac8426a886de63cf4cde0552e2cab3cd5c47f83ef4335a624b657949ef",
+        "super": "f7785aedd24616b251143cbcf6006612274b1cae9dac8dea1f634c5800c50532"
+      },
+      "verification_policy": "reuse-original-backup-write-ack-boot-and-lp-metadata"
+    },
+    "raw_path": "records/ufs-host-g3-gsi17-firststage-ufs-105",
+    "evidence_sha256": {
+      "timeline.jsonl": "9a05a5db35ce8a16e11705f1a0ba8c2f2a09a7d2c6ab1231fff7a27098c70e74",
+      "live/boot-events.txt": "335fd4f450c44786c54e02953c5088a26786161182a16dea75a11692642348a7",
+      "live/late-identity.txt": "566c5dc99727c4bbad466340294dc392275e2c89c81b31969cc97bf8b1802b5d",
+      "live/late-logcat.txt": "2af75893dd05e345a5530db007c79b8727636d9812be28600794a02f88810256",
+      "live/m2-components.json": "1a8a8f2d653ec7f16063932ce94e291ceacb21eb5a451c3b16cdb5d7c2c177c3",
+      "restored.json": "5ffe1364d092a5cb8450dfa8312cf7892168d20d8f564e54f7446b0454786b5f"
+    }
+  },
+  "charger_observer": {
+    "source_commit": "7b3467d858fa4132d68d8e9519603bee7019bd16",
+    "ci_run_id": 46427645495,
+    "ci_status": "success",
+    "previous_ci_failure": {
+      "run_id": 46423142776,
+      "reason": "devm_device_add_groups unavailable; corrected to singular helper from pinned headers",
+      "flashed": false
+    },
+    "effective_dt_checks_passed": true,
+    "handset_test": "PASS: trial106 read-only probe and pre-Android register snapshots",
+    "charging_control": false,
+    "artifact_id": 15384129690,
+    "artifact_archive_digest": "sha256:bf7a08c87d5baafb5e152ea135bb28cae61b692f752ce9d4fd0317ac714c8019"
+  },
+  "trial106": {
+    "report": "m3-charger-106-2026-11-30.json",
+    "boot_id": "b2e749b6-16da-400e-885a-584fd23dda19",
+    "autonomous_display_start": true,
+    "read_only_charger_access": true,
+    "gauge_current_uA": [
+      294000,
+      294000,
+      294000
+    ],
+    "capacity_percent": [
+      33,
+      34
+    ],
+    "android_usb_powered": false,
+    "project_charging_control": false,
+    "charging_acceptance": false,
+    "awake_adb_stability_seconds": 194.906,
+    "temporary_screen_off_timeout_ms": 1800000,
+    "suspend_wake_fixed": false,
+    "recovery": {
+      "status": "PASS",
+      "boot_id": "08728f1b-7b4a-4d50-aecb-e0b8098935fb",
+      "firmware": "RMX2072_11_F.20",
+      "sys_boot_completed": 1,
+      "lp_slots": [
+        0,
+        1
+      ],
+      "full_stock_partition_readback": false,
+      "capacity_percent": 35,
+      "usb_powered": true
+    }
+  }
+}
