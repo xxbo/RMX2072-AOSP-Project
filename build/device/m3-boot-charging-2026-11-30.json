@@ -131,10 +131,14 @@
     }
   },
   "charger_observer": {
-    "source_commit": "81848d1f8f907c45395a11855d44a488482f9684",
-    "ci_run_id": 46423142776,
-    "ci_status": "failure",
-    "ci_failure": "devm_device_add_groups unavailable; corrected to singular helper from pinned headers",
+    "source_commit": "7b3467d858fa4132d68d8e9519603bee7019bd16",
+    "ci_run_id": 46427645495,
+    "ci_status": "in_progress",
+    "previous_ci_failure": {
+      "run_id": 46423142776,
+      "reason": "devm_device_add_groups unavailable; corrected to singular helper from pinned headers",
+      "flashed": false
+    },
     "effective_dt_checks_passed": true,
     "handset_test": "NOT RUN",
     "charging_control": false

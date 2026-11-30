@@ -71,10 +71,13 @@ def main():
             (live/f'framework-{iteration}-{name}.txt').write_text(output, encoding='utf-8')
             if name in ('identity', 'services'):
                 print(f'{iteration} {name} '+output, flush=True)
-            if args.keep_awake and not awake_set and name == 'logcat':
+            if args.keep_awake and not awake_set:
                 # These settings are discarded with the RAM test volume. A real
                 # external gauge can report discharging while the charger path
                 # is unported, so powered stay-awake alone is insufficient.
+                # Retry between dumps: boot completion may follow the first
+                # logcat, and waiting for another full iteration can exceed
+                # the observed 121-second screen timeout.
                 state = shell('getprop sys.boot_completed; service check power; service check settings; service check input', 5)
                 if state.startswith('1\n') and state.count(': found') == 3:
                     before = shell('settings get global stay_on_while_plugged_in; settings get system screen_off_timeout', 5)

@@ -33,6 +33,25 @@ acknowledged; 9008 subsequently returned and F.20 restoration completed.
 F.20 ADB, boot completion and both LP metadata slots passed. The original
 backup was reused without full stock partition re-reading.
 
+Source review narrows the USB follow-up: the pinned
+[DWC3 core](https://github.com/xxbo/RMX2072-AOSP-Project/blob/cfa72fb3d7f89372c7e449a4de2477551ea4c29c/drivers/usb/dwc3/core.c)
+calls gadget suspend and core exit in device mode, and
+[gadget suspend](https://github.com/xxbo/RMX2072-AOSP-Project/blob/cfa72fb3d7f89372c7e449a4de2477551ea4c29c/drivers/usb/dwc3/gadget.c)
+explicitly soft-disconnects before resume reconnects. The Qcom wake-IRQ
+enable path currently applies to host mode. Adding `wakeup-source` alone
+therefore does not establish a fix for this peripheral-mode failure.
+The [2023 upstream RFC](https://lkml.rescloud.iu.edu/2303.2/04359.html)
+describes this system-sleep/device-disconnect boundary, but its proposed
+keep-connected property is absent from our pinned implementation. This is
+source-level explanation consistent with the log, not a captured kernel
+suspend trace or proof of the full black-screen cause.
+
+The next charger observation uses the existing temporary `--keep-awake`
+capture option on the RAM test volume. It retries between framework dumps
+so that late boot completion cannot leave it waiting for another full capture
+iteration past the observed screen timeout. This only isolates the charger
+test from sleep; USB suspend/wake acceptance remains failed.
+
 Before flashing, F.20 reported 20% with the 15% threshold. The late GSI
 reading was 22%, 7.726 V pack and 35.6 C, with `USB powered: false` despite
 the cable. Returned F.20 reported 22% and USB power. This is not a qualified
